@@ -1,6 +1,6 @@
 import { getSupabase, hasSupabase, listingImageUrl } from "./supabase";
-import { SEED_BRANDS, SEED_LISTINGS } from "./seed";
-import type { Brand, Filters, Listing, ListingStatus, Pta } from "./types";
+import { SEED_BRANDS, SEED_CITIES, SEED_LISTINGS } from "./seed";
+import type { Brand, City, Filters, Listing, ListingStatus, Pta } from "./types";
 
 const PUBLIC_STATUSES: ListingStatus[] = ["active", "reserved", "sold"];
 const PAGE_LIMIT = 60;
@@ -10,7 +10,7 @@ const SELECT = `
   id, model, storage_gb, ram_gb, color, condition_score, battery_health, pta,
   price_pkr, accessories, warranty_note, description, status, created_at,
   brands!inner(name, slug),
-  shops!inner(id, name, slug, area, phone, whatsapp, maps_url),
+  shops!inner(id, name, slug, area, phone, whatsapp, maps_url, city_id),
   listing_images(path, position)
 `;
 
@@ -73,12 +73,28 @@ export async function getBrands(): Promise<Brand[]> {
   return data ?? [];
 }
 
-export async function getListings(f: Filters): Promise<{ rows: Listing[]; failed: boolean }> {
+// Only active cities are shown. Admin turns a city on in /admin/catalog.
+export async function getCities(): Promise<City[]> {
+  const sb = getSupabase();
+  if (!sb) return SEED_CITIES;
+  const { data, error } = await sb.from("cities").select("id, name, slug").eq("is_active", true).order("name");
+  if (error) {
+    console.error("cities query failed:", error.message);
+    return [];
+  }
+  return data ?? [];
+}
+
+export async function getListings(
+  f: Filters,
+  cityId?: number,
+): Promise<{ rows: Listing[]; failed: boolean }> {
   const sb = getSupabase();
 
   if (!sb) {
     let rows = SEED_LISTINGS.filter(
       (l) =>
+        (cityId === undefined || cityId === SEED_CITIES[0].id) &&
         (!f.brand || l.brandSlug === f.brand) &&
         (f.min === undefined || l.pricePkr >= f.min) &&
         (f.max === undefined || l.pricePkr <= f.max) &&
@@ -97,6 +113,7 @@ export async function getListings(f: Filters): Promise<{ rows: Listing[]; failed
   }
 
   let q = sb.from("listings").select(SELECT).in("status", PUBLIC_STATUSES);
+  if (cityId !== undefined) q = q.eq("shops.city_id", cityId);
   if (f.brand) q = q.eq("brands.slug", f.brand);
   if (f.min !== undefined) q = q.gte("price_pkr", f.min);
   if (f.max !== undefined) q = q.lte("price_pkr", f.max);

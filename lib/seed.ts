@@ -1,6 +1,8 @@
 // DEMO DATA, used only when Supabase keys are not set.
 // Shops, phone numbers and prices are made up for testing the layout.
-import type { Brand, Listing, ListingStatus, Pta, ShopInfo } from "./types";
+import type { Brand, City, Listing, ListingStatus, Pta, ShopInfo } from "./types";
+
+export const SEED_CITIES: City[] = [{ id: 1, name: "Thatta", slug: "thatta" }];
 
 export const SEED_BRANDS: Brand[] = [
   { name: "Apple", slug: "apple" },

@@ -12,6 +12,9 @@ Read `CLAUDE.md` for the business and security rules, and `database.sql` for the
 - `/api/event` records views and contact clicks (validated on the server)
 - Demo mode: with no Supabase keys, the site shows 13 sample listings and a "Demo" banner, and is hidden from Google (`noindex`)
 
+- `/admin` first version of the admin area: login, dashboard counts, and a Catalog page to add cities, brands and models (see "Admin" below)
+- Filters are themed dropdowns (bottom sheet on phones). Applied filters show as removable pills in one scrolling line. Add a city in /admin/catalog and switch it on: a City dropdown appears by itself.
+
 Not built yet (next in `CLAUDE.md` build order): shop registration with KYC, admin, shop dashboard, Urdu, billing.
 
 ## Run it on your computer
@@ -71,3 +74,13 @@ lib/listings.ts        reads from Supabase, or from lib/seed.ts in demo mode
 lib/filters.ts         checks every filter value from the address bar
 public/                landing page, legal pages, logos, favicons
 ```
+
+## Admin
+
+1. In Supabase: Authentication > Users > Add user > Create new user (your email and a strong password, tick "Auto Confirm User").
+2. Supabase > SQL Editor > paste all of `sql/002_admin_models_demo.sql` > Run. It adds the models table, makes that first user an admin, and adds a TEST shop with 13 test phones. It is safe to run twice.
+3. Open `/admin/login` on your site and log in.
+
+Remove the test shop and its phones before launch: run `delete from shops where slug = 'demo-mobile-zone';` in the SQL Editor.
+
+How admin is protected: the page checks you are logged in AND listed in `admin_users`, every action checks again on the server, and the database (Row Level Security, `is_admin()`) refuses everyone else. It uses only the public key.

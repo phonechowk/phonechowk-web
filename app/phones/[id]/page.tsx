@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const name = `${l.brand} ${l.model}`;
   const bits = [l.storageGb ? `${l.storageGb} GB` : null, `${l.condition}/10`, formatPkr(l.pricePkr)].filter(Boolean);
   return {
-    title: `${name} in Thatta`,
+    title: name,
     description: `${name}, ${bits.join(", ")}. Sold by ${l.shop.name}, ${l.shop.area}.`,
   };
 }

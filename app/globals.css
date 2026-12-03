@@ -44,6 +44,14 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
+/* One-line rows that scroll sideways on phones, without a visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @layer components {
   .btn {
     @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 py-3 text-base font-bold text-[#14181f] no-underline hover:brightness-95;

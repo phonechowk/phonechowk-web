@@ -15,6 +15,8 @@ export const en = {
   },
   browse: {
     heading: "Used phones in Thatta",
+    headingIn: "Used phones in {city}",
+    headingAll: "Used phones",
     sub: "Real phones from verified shops. Message the shop on WhatsApp, then visit and check the phone before you pay.",
     city: "City",
     cityValue: "Thatta",
@@ -47,6 +49,8 @@ export const en = {
     priceFrom: "{n} and above",
     active: "Active filters",
     clearAll: "Clear all",
+    any: "Any",
+    customRange: "Your own price range",
     remove: "Remove filter: {name}",
     cityNote: "More cities soon",
     apply: "Apply price",

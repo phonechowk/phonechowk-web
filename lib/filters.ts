@@ -30,10 +30,12 @@ function int(v: string | string[] | undefined, lo: number, hi: number): number |
 // on the server before it is used.
 export function parseFilters(sp: Raw): Filters {
   const brandRaw = first(sp.brand);
+  const cityRaw = first(sp.city);
   const ptaRaw = first(sp.pta) as Pta | undefined;
   const sortRaw = first(sp.sort) as Sort | undefined;
   const storage = int(sp.storage, 1, 4096);
   return {
+    city: cityRaw && /^[a-z0-9-]{1,30}$/.test(cityRaw) ? cityRaw : undefined,
     brand: brandRaw && /^[a-z0-9-]{1,30}$/.test(brandRaw) ? brandRaw : undefined,
     min: int(sp.min, 0, 10_000_000) || undefined,
     max: int(sp.max, 0, 10_000_000) || undefined,
@@ -45,7 +47,7 @@ export function parseFilters(sp: Raw): Filters {
 }
 
 export function hasActiveFilters(f: Filters): boolean {
-  return Boolean(f.brand || f.min || f.max || f.storage || f.condition || f.pta || f.sort !== "newest");
+  return Boolean(f.city || f.brand || f.min || f.max || f.storage || f.condition || f.pta || f.sort !== "newest");
 }
 
 // Change some filters and get the matching /phones address.

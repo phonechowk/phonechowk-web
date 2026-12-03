@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import CollapsibleFilters from "./CollapsibleFilters";
+import Dropdown from "./Dropdown";
+import Option from "./Option";
 import Pill from "./Pill";
 import {
   CONDITION_OPTIONS,
@@ -9,11 +9,10 @@ import {
   SORT_VALUES,
   STORAGE_OPTIONS,
   buildHref,
-  hasActiveFilters,
 } from "@/lib/filters";
 import { formatPkr } from "@/lib/format";
 import { fmt, t } from "@/lib/strings";
-import type { Brand, Filters } from "@/lib/types";
+import type { Brand, City, Filters } from "@/lib/types";
 
 function priceLabel(min?: number, max?: number): string {
   if (min !== undefined && max !== undefined) {
@@ -23,121 +22,66 @@ function priceLabel(min?: number, max?: number): string {
   return fmt(t.filters.priceFrom, { n: formatPkr(min ?? 0) });
 }
 
-// A labelled row of pills. On phones the row scrolls sideways; on larger screens it wraps.
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <p className="mb-2 text-sm font-bold">{title}</p>
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">{children}</div>
-    </div>
-  );
-}
+export default function FilterBar({
+  brands,
+  cities,
+  f,
+}: {
+  brands: Brand[];
+  cities: City[];
+  f: Filters;
+}) {
+  const city = cities.find((c) => c.slug === f.city);
+  const brand = brands.find((b) => b.slug === f.brand);
+  const hasPrice = f.min !== undefined || f.max !== undefined;
 
-export default function FilterBar({ brands, f }: { brands: Brand[]; f: Filters }) {
-  // Pills shown above the results for every filter that is switched on. Tap one to remove it.
+  // Pills for every filter that is switched on. They sit in ONE line that scrolls
+  // sideways (like breadcrumbs). Tap a pill to remove that filter.
   const active: { key: string; label: string; href: string }[] = [];
-  if (f.brand) {
-    active.push({ key: "brand", label: brands.find((b) => b.slug === f.brand)?.name ?? f.brand, href: buildHref(f, { brand: null }) });
-  }
-  if (f.min !== undefined || f.max !== undefined) {
-    active.push({ key: "price", label: priceLabel(f.min, f.max), href: buildHref(f, { min: null, max: null }) });
-  }
-  if (f.storage) {
-    active.push({ key: "storage", label: fmt(t.filters.storageOption, { n: f.storage }), href: buildHref(f, { storage: null }) });
-  }
-  if (f.condition) {
-    active.push({ key: "condition", label: fmt(t.filters.conditionMin, { n: f.condition }), href: buildHref(f, { condition: null }) });
-  }
-  if (f.pta) {
-    active.push({ key: "pta", label: t.pta[f.pta], href: buildHref(f, { pta: null }) });
-  }
-  if (f.sort !== "newest") {
-    active.push({ key: "sort", label: t.sort[f.sort], href: buildHref(f, { sort: "newest" }) });
-  }
+  if (city) active.push({ key: "city", label: city.name, href: buildHref(f, { city: null }) });
+  if (brand) active.push({ key: "brand", label: brand.name, href: buildHref(f, { brand: null }) });
+  if (hasPrice) active.push({ key: "price", label: priceLabel(f.min, f.max), href: buildHref(f, { min: null, max: null }) });
+  if (f.storage) active.push({ key: "storage", label: fmt(t.filters.storageOption, { n: f.storage }), href: buildHref(f, { storage: null }) });
+  if (f.condition) active.push({ key: "condition", label: fmt(t.filters.conditionMin, { n: f.condition }), href: buildHref(f, { condition: null }) });
+  if (f.pta) active.push({ key: "pta", label: t.pta[f.pta], href: buildHref(f, { pta: null }) });
+  if (f.sort !== "newest") active.push({ key: "sort", label: t.sort[f.sort], href: buildHref(f, { sort: "newest" }) });
 
   return (
-    <section aria-label={t.browse.filters}>
-      {active.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label={t.filters.active}>
-          {active.map((a) => (
-            <Pill key={a.key} href={a.href} selected removable label={fmt(t.filters.remove, { name: a.label })}>
-              {a.label}
-            </Pill>
+    <section aria-label={t.browse.filters} className="mb-6">
+      {/* Dropdown buttons: one scrolling line on phones, wrapping on bigger screens */}
+      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        {/* The city dropdown appears by itself once more than one city is switched on in admin */}
+        {cities.length > 1 && (
+          <Dropdown label={t.browse.city} shown={city?.name} active={Boolean(city)}>
+            <Option href={buildHref(f, { city: null })} selected={!city}>{t.filters.all}</Option>
+            {cities.map((c) => (
+              <Option key={c.slug} href={buildHref(f, { city: c.slug })} selected={f.city === c.slug}>{c.name}</Option>
+            ))}
+          </Dropdown>
+        )}
+
+        <Dropdown label={t.filters.brand} shown={brand?.name} active={Boolean(brand)}>
+          <Option href={buildHref(f, { brand: null })} selected={!brand}>{t.filters.anyBrand}</Option>
+          {brands.map((b) => (
+            <Option key={b.slug} href={buildHref(f, { brand: b.slug })} selected={f.brand === b.slug}>{b.name}</Option>
           ))}
-          <Link href="/phones" className="inline-flex min-h-12 items-center px-2 text-sm font-semibold text-link underline">
-            {t.filters.clearAll}
-          </Link>
-        </div>
-      )}
+        </Dropdown>
 
-      <CollapsibleFilters title={t.browse.filters} activeFilters={hasActiveFilters(f)}>
-        <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-5">
-          <Group title={t.browse.city}>
-            {/* Thatta is the only city for now, so this is a fixed label, not a link */}
-            <span className="inline-flex min-h-12 items-center rounded-full border-2 border-brand bg-brand px-4 text-sm font-semibold text-[#14181f]">
-              {t.browse.cityValue}
-            </span>
-            <span className="inline-flex min-h-12 items-center text-sm text-muted">{t.filters.cityNote}</span>
-          </Group>
-
-          <Group title={t.filters.brand}>
-            <Pill href={buildHref(f, { brand: null })} selected={!f.brand}>{t.filters.all}</Pill>
-            {brands.map((b) => (
-              <Pill key={b.slug} href={buildHref(f, { brand: f.brand === b.slug ? null : b.slug })} selected={f.brand === b.slug}>
-                {b.name}
-              </Pill>
-            ))}
-          </Group>
-
-          <Group title={t.filters.price}>
-            {PRICE_PRESETS.map((p) => {
-              const on = f.min === p.min && f.max === p.max;
-              return (
-                <Pill
-                  key={`${p.min ?? 0}-${p.max ?? "up"}`}
-                  href={buildHref(f, on ? { min: null, max: null } : { min: p.min ?? null, max: p.max ?? null })}
-                  selected={on}
-                >
-                  {priceLabel(p.min, p.max)}
-                </Pill>
-              );
-            })}
-          </Group>
-
-          <Group title={t.filters.storage}>
-            {STORAGE_OPTIONS.map((s) => (
-              <Pill key={s} href={buildHref(f, { storage: f.storage === s ? null : s })} selected={f.storage === s}>
-                {fmt(t.filters.storageOption, { n: s })}
-              </Pill>
-            ))}
-          </Group>
-
-          <Group title={t.filters.condition}>
-            {CONDITION_OPTIONS.map((c) => (
-              <Pill key={c} href={buildHref(f, { condition: f.condition === c ? null : c })} selected={f.condition === c}>
-                {fmt(t.filters.conditionPill, { n: c })}
-              </Pill>
-            ))}
-          </Group>
-
-          <Group title={t.filters.pta}>
-            {PTA_VALUES.map((p) => (
-              <Pill key={p} href={buildHref(f, { pta: f.pta === p ? null : p })} selected={f.pta === p}>
-                {t.pta[p]}
-              </Pill>
-            ))}
-          </Group>
-
-          <Group title={t.filters.sort}>
-            {SORT_VALUES.map((s) => (
-              <Pill key={s} href={buildHref(f, { sort: s })} selected={f.sort === s}>
-                {t.sort[s]}
-              </Pill>
-            ))}
-          </Group>
-
+        <Dropdown label={t.filters.price} shown={hasPrice ? priceLabel(f.min, f.max) : undefined} active={hasPrice}>
+          <Option href={buildHref(f, { min: null, max: null })} selected={!hasPrice}>{t.filters.any}</Option>
+          {PRICE_PRESETS.map((p) => (
+            <Option
+              key={`${p.min ?? 0}-${p.max ?? "up"}`}
+              href={buildHref(f, { min: p.min ?? null, max: p.max ?? null })}
+              selected={f.min === p.min && f.max === p.max}
+            >
+              {priceLabel(p.min, p.max)}
+            </Option>
+          ))}
           {/* Own price range. A plain form: works without JavaScript. */}
-          <form method="get" action="/phones" className="grid gap-3 sm:grid-cols-3">
+          <form method="get" action="/phones" className="grid gap-3 border-t border-line p-4">
+            <p className="m-0 text-sm font-bold">{t.filters.customRange}</p>
+            {f.city && <input type="hidden" name="city" value={f.city} />}
             {f.brand && <input type="hidden" name="brand" value={f.brand} />}
             {f.storage && <input type="hidden" name="storage" value={f.storage} />}
             {f.condition && <input type="hidden" name="condition" value={f.condition} />}
@@ -151,12 +95,57 @@ export default function FilterBar({ brands, f }: { brands: Brand[]; f: Filters }
               <label className="label" htmlFor="max">{t.filters.priceMax}</label>
               <input id="max" name="max" type="number" inputMode="numeric" min={0} step={500} className="field" defaultValue={f.max ?? ""} />
             </div>
-            <div className="flex items-end">
-              <button type="submit" className="btn w-full sm:w-auto">{t.filters.apply}</button>
-            </div>
+            <button type="submit" className="btn">{t.filters.apply}</button>
           </form>
+        </Dropdown>
+
+        <Dropdown label={t.filters.storage} shown={f.storage ? fmt(t.filters.storageOption, { n: f.storage }) : undefined} active={Boolean(f.storage)}>
+          <Option href={buildHref(f, { storage: null })} selected={!f.storage}>{t.filters.anyStorage}</Option>
+          {STORAGE_OPTIONS.map((s) => (
+            <Option key={s} href={buildHref(f, { storage: s })} selected={f.storage === s}>{fmt(t.filters.storageOption, { n: s })}</Option>
+          ))}
+        </Dropdown>
+
+        <Dropdown label={t.filters.condition} shown={f.condition ? fmt(t.filters.conditionPill, { n: f.condition }) : undefined} active={Boolean(f.condition)}>
+          <Option href={buildHref(f, { condition: null })} selected={!f.condition}>{t.filters.anyCondition}</Option>
+          {CONDITION_OPTIONS.map((c) => (
+            <Option key={c} href={buildHref(f, { condition: c })} selected={f.condition === c}>{fmt(t.filters.conditionMin, { n: c })}</Option>
+          ))}
+        </Dropdown>
+
+        <Dropdown label="PTA" shown={f.pta ? t.pta[f.pta] : undefined} active={Boolean(f.pta)}>
+          <Option href={buildHref(f, { pta: null })} selected={!f.pta}>{t.filters.anyPta}</Option>
+          {PTA_VALUES.map((p) => (
+            <Option key={p} href={buildHref(f, { pta: p })} selected={f.pta === p}>{t.pta[p]}</Option>
+          ))}
+        </Dropdown>
+
+        <Dropdown label={t.filters.sort} shown={t.sort[f.sort]} active={f.sort !== "newest"}>
+          {SORT_VALUES.map((s) => (
+            <Option key={s} href={buildHref(f, { sort: s })} selected={f.sort === s}>{t.sort[s]}</Option>
+          ))}
+        </Dropdown>
+      </div>
+
+      {active.length > 0 && (
+        <div
+          className="no-scrollbar -mx-5 mt-3 flex items-center gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0"
+          role="group"
+          aria-label={t.filters.active}
+        >
+          {active.map((a) => (
+            <Pill key={a.key} href={a.href} selected removable label={fmt(t.filters.remove, { name: a.label })}>
+              {a.label}
+            </Pill>
+          ))}
+          <Link
+            href="/phones"
+            className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-2 text-sm font-semibold text-link underline"
+          >
+            {t.filters.clearAll}
+          </Link>
         </div>
-      </CollapsibleFilters>
+      )}
     </section>
   );
 }

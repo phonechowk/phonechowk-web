@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import FilterBar from "@/components/FilterBar";
 import ListingCard from "@/components/ListingCard";
 import { parseFilters } from "@/lib/filters";
-import { getBrands, getListings, hasSupabase } from "@/lib/listings";
+import { getBrands, getCities, getListings, hasSupabase } from "@/lib/listings";
 import { fmt, t } from "@/lib/strings";
 
 export const metadata: Metadata = {
-  title: t.browse.heading,
+  title: t.browse.headingAll,
   description: t.browse.sub,
 };
 
@@ -14,7 +14,15 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function PhonesPage({ searchParams }: { searchParams: SearchParams }) {
   const filters = parseFilters(await searchParams);
-  const [brands, { rows, failed }] = await Promise.all([getBrands(), getListings(filters)]);
+  const [brands, cities] = await Promise.all([getBrands(), getCities()]);
+
+  // A city in the address that is not switched on is simply ignored.
+  const city = cities.find((c) => c.slug === filters.city);
+  const { rows, failed } = await getListings(filters, city?.id);
+
+  // "Used phones in Thatta" when there is one city or one is chosen, otherwise "Used phones".
+  const cityName = city?.name ?? (cities.length === 1 ? cities[0].name : null);
+  const heading = cityName ? fmt(t.browse.headingIn, { city: cityName }) : t.browse.headingAll;
 
   return (
     <div className="mx-auto max-w-[60rem] px-5 py-8">
@@ -24,10 +32,10 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
         </p>
       )}
 
-      <h1 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">{t.browse.heading}</h1>
+      <h1 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">{heading}</h1>
       <p className="mb-6 mt-2 max-w-xl text-muted">{t.browse.sub}</p>
 
-      <FilterBar brands={brands} f={filters} />
+      <FilterBar brands={brands} cities={cities} f={filters} />
 
       {failed ? (
         <p role="alert" className="rounded-xl border border-line bg-surface p-4">{t.browse.loadError}</p>

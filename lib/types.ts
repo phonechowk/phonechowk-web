@@ -38,7 +38,14 @@ export interface Brand {
   slug: string;
 }
 
+export interface City {
+  id: number;
+  name: string;
+  slug: string;
+}
+
 export interface Filters {
+  city?: string;
   brand?: string;
   min?: number;
   max?: number;
