@@ -1,9 +1,17 @@
 import type { Filters, Pta, Sort } from "./types";
 
 export const STORAGE_OPTIONS = [32, 64, 128, 256, 512];
-export const CONDITION_OPTIONS = [9, 8, 7, 6, 5];
-const PTA_VALUES: Pta[] = ["pta_approved", "non_pta", "unknown"];
-const SORT_VALUES: Sort[] = ["newest", "price_asc", "price_desc"];
+export const CONDITION_OPTIONS = [9, 8, 7, 6];
+export const PTA_VALUES: Pta[] = ["pta_approved", "non_pta", "unknown"];
+export const SORT_VALUES: Sort[] = ["newest", "price_asc", "price_desc"];
+
+// Quick price ranges shown as pills. Change the numbers here to change the pills.
+export const PRICE_PRESETS: { min?: number; max?: number }[] = [
+  { max: 25000 },
+  { min: 25000, max: 50000 },
+  { min: 50000, max: 100000 },
+  { min: 100000 },
+];
 
 type Raw = Record<string, string | string[] | undefined>;
 
@@ -27,8 +35,8 @@ export function parseFilters(sp: Raw): Filters {
   const storage = int(sp.storage, 1, 4096);
   return {
     brand: brandRaw && /^[a-z0-9-]{1,30}$/.test(brandRaw) ? brandRaw : undefined,
-    min: int(sp.min, 0, 10_000_000),
-    max: int(sp.max, 0, 10_000_000),
+    min: int(sp.min, 0, 10_000_000) || undefined,
+    max: int(sp.max, 0, 10_000_000) || undefined,
     storage: storage && STORAGE_OPTIONS.includes(storage) ? storage : undefined,
     condition: int(sp.condition, 1, 10),
     pta: ptaRaw && PTA_VALUES.includes(ptaRaw) ? ptaRaw : undefined,
@@ -38,4 +46,23 @@ export function parseFilters(sp: Raw): Filters {
 
 export function hasActiveFilters(f: Filters): boolean {
   return Boolean(f.brand || f.min || f.max || f.storage || f.condition || f.pta || f.sort !== "newest");
+}
+
+// Change some filters and get the matching /phones address.
+// A value of null removes that filter. Used by every pill (each pill is just a link).
+type Patch = { [K in keyof Filters]?: Filters[K] | null };
+
+export function buildHref(f: Filters, patch: Patch): string {
+  const next: Record<string, string | number | undefined> = { ...f };
+  for (const [key, value] of Object.entries(patch)) {
+    next[key] = value === null ? undefined : (value as string | number | undefined);
+  }
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(next)) {
+    if (value === undefined || value === "") continue;
+    if (key === "sort" && value === "newest") continue;
+    params.set(key, String(value));
+  }
+  const qs = params.toString();
+  return qs ? `/phones?${qs}` : "/phones";
 }
