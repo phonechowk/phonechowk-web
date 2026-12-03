@@ -1,0 +1,157 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Badge from "@/components/Badge";
+import ContactButtons from "@/components/ContactButtons";
+import PhoneArt from "@/components/PhoneArt";
+import { UUID_RE, formatPkr, safeUrl, telLink, waLink } from "@/lib/format";
+import { getListing, hasSupabase } from "@/lib/listings";
+import { fmt, t } from "@/lib/strings";
+
+type Params = Promise<{ id: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { id } = await params;
+  const l = UUID_RE.test(id) ? await getListing(id) : null;
+  if (!l) return { title: t.errors.notFoundTitle };
+  const name = `${l.brand} ${l.model}`;
+  const bits = [l.storageGb ? `${l.storageGb} GB` : null, `${l.condition}/10`, formatPkr(l.pricePkr)].filter(Boolean);
+  return {
+    title: `${name} in Thatta`,
+    description: `${name}, ${bits.join(", ")}. Sold by ${l.shop.name}, ${l.shop.area}.`,
+  };
+}
+
+export default async function ListingPage({ params }: { params: Params }) {
+  const { id } = await params;
+  if (!UUID_RE.test(id)) notFound();
+  const l = await getListing(id);
+  if (!l) notFound();
+
+  const name = `${l.brand} ${l.model}`;
+  const sold = l.status === "sold";
+  const contactNumber = l.shop.whatsapp ?? l.shop.phone;
+  const phoneText = [name, l.storageGb ? `${l.storageGb}GB` : null].filter(Boolean).join(" ");
+  const waHref = waLink(contactNumber, fmt(t.listing.waMessage, { phone: phoneText, price: formatPkr(l.pricePkr) }));
+  const mapHref = safeUrl(l.shop.mapsUrl);
+
+  const rows: [string, string][] = [
+    [t.listing.storage, l.storageGb ? fmt(t.filters.storageOption, { n: l.storageGb }) : ""],
+    [t.listing.ramLabel, l.ramGb ? fmt(t.filters.storageOption, { n: l.ramGb }) : ""],
+    [t.listing.colour, l.color ?? ""],
+    [t.listing.condition, fmt(t.listing.conditionValue, { n: l.condition })],
+    [t.listing.battery, l.batteryHealth ? fmt(t.listing.batteryValue, { n: l.batteryHealth }) : ""],
+    [t.listing.pta, t.pta[l.pta]],
+    [t.listing.accessories, l.accessories ?? ""],
+    [t.listing.warranty, l.warrantyNote ?? ""],
+  ];
+
+  return (
+    <div className="mx-auto max-w-[60rem] px-5 py-8">
+      {!hasSupabase && (
+        <p role="note" className="mb-5 rounded-xl border border-dashed border-brand bg-soft px-4 py-3 font-semibold">
+          {t.browse.demo}
+        </p>
+      )}
+
+      <Link href="/phones" className="mb-4 inline-flex min-h-12 items-center font-semibold text-link underline">
+        &larr; {t.listing.back}
+      </Link>
+
+      <div className="grid gap-8 md:grid-cols-2">
+        <div>
+          {l.images.length > 0 ? (
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+              {l.images.map((src, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={src}
+                  src={src}
+                  alt={`${name}, photo ${i + 1}`}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  className="aspect-[4/3] w-[90%] shrink-0 snap-center rounded-2xl border border-line object-cover"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-line">
+              <PhoneArt label={t.listing.noPhoto} />
+            </div>
+          )}
+        </div>
+
+        <div>
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {l.status !== "active" && <Badge tone="dark">{t.status[l.status]}</Badge>}
+            <Badge tone="brand">{fmt(t.listing.conditionValue, { n: l.condition })}</Badge>
+            <Badge>{t.pta[l.pta]}</Badge>
+          </div>
+          <h1 className="m-0 text-3xl font-extrabold leading-tight tracking-tight">{name}</h1>
+          <p className="mb-4 mt-2 text-3xl font-extrabold">{formatPkr(l.pricePkr)}</p>
+
+          <p className="mb-4 text-sm text-muted">
+            {t.listing.soldShop} <strong className="text-ink">{l.shop.name}</strong>, {l.shop.area}
+          </p>
+
+          {sold ? (
+            <p role="status" className="rounded-xl border border-line bg-surface p-4 font-semibold">{t.listing.soldNote}</p>
+          ) : (
+            <>
+              {l.status === "reserved" && (
+                <p role="status" className="mb-3 rounded-xl border border-line bg-surface p-4">{t.listing.reservedNote}</p>
+              )}
+              <ContactButtons
+                listingId={l.id}
+                waHref={waHref}
+                telHref={telLink(l.shop.phone)}
+                whatsappLabel={t.listing.whatsapp}
+                callLabel={t.listing.call}
+              />
+            </>
+          )}
+
+          {mapHref && (
+            <p className="mt-3">
+              <a href={mapHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center font-semibold text-link underline">
+                {t.listing.directions}
+              </a>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <section className="mt-10 grid gap-8 md:grid-cols-2">
+        <div>
+          <h2 className="mb-3 text-xl font-bold">{t.listing.details}</h2>
+          <dl className="m-0 divide-y divide-line rounded-2xl border border-line bg-surface">
+            {rows
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 px-4 py-3">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="m-0 text-right font-semibold">{v}</dd>
+                </div>
+              ))}
+          </dl>
+          {l.description && (
+            <>
+              <h2 className="mb-2 mt-6 text-xl font-bold">{t.listing.about}</h2>
+              <p className="m-0 whitespace-pre-line">{l.description}</p>
+            </>
+          )}
+        </div>
+
+        <div>
+          <h2 className="mb-3 text-xl font-bold">{t.listing.checklistTitle}</h2>
+          <ul className="m-0 list-disc space-y-2 pl-5">
+            {t.listing.checklist.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+          <p className="mt-6 rounded-xl border border-line bg-surface p-4 text-sm text-muted">{t.footer.disclaimer}</p>
+        </div>
+      </section>
+    </div>
+  );
+}

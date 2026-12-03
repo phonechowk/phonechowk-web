@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhoneChowk | Verified Used Phones</title>
+<meta name="description" content="PhoneChowk is a marketplace of verified used-phone shops. Browse real phones from real shopkeepers, then visit and buy with trust.">
+<meta name="theme-color" content="#FF8A3D">
+<meta property="og:title" content="PhoneChowk | Verified Used Phones">
+<meta property="og:description" content="Real shops. Real phones. Visit and buy with trust.">
+<meta property="og:image" content="/og-image.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/favicon-180-apple-touch.png">
+<style>
+:root{
+  --bg:#FFFFFF; --surface:#F7F5F2; --text:#14181F; --muted:#5B6270; --line:#E6E2DC;
+  --brand:#FF8A3D; --brand-ink:#14181F; --brand-soft:#FFF1E6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14181F; --surface:#1C222B; --text:#F4F4F2; --muted:#A3A9B5; --line:#2A313C; --brand-soft:#2A2018; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding:16px 0;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hnav{display:flex;gap:8px;flex-wrap:wrap}
+header img{height:40px;width:auto;display:block}
+.btn{display:inline-block;background:var(--brand);color:var(--brand-ink);font-weight:700;text-decoration:none;border:0;border-radius:12px;padding:14px 22px;font-size:1rem;cursor:pointer;min-height:48px}
+.btn:hover{filter:brightness(.95)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line)}
+.hero{padding-top:56px;padding-bottom:40px}
+.eyebrow{display:inline-block;background:var(--brand-soft);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:600}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:16px 0 12px;letter-spacing:-.02em}
+h1 em{font-style:normal;text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:.1em;text-underline-offset:.14em}
+.lead{font-size:1.15rem;color:var(--muted);max-width:620px;margin:0 0 24px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+section{padding:40px 0}
+h2{font-size:1.6rem;margin:0 0 20px;letter-spacing:-.01em}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0 0 6px;font-size:1.1rem}
+.card p{margin:0;color:var(--muted)}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-weight:800;margin-bottom:10px}
+.shops{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.offer{background:var(--brand-soft);border:1px dashed var(--brand);border-radius:12px;padding:12px 16px;margin:0 0 20px;font-weight:600}
+ul.checks{list-style:none;padding:0;margin:0 0 8px}
+ul.checks li{padding-left:28px;position:relative;margin:8px 0}
+ul.checks li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;border-radius:50%;background:var(--brand)}
+form{display:grid;gap:14px;max-width:520px}
+label{font-weight:600;font-size:.95rem;display:block;margin-bottom:4px}
+input,select{width:100%;padding:12px 14px;font-size:1rem;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);min-height:48px;font-family:inherit}
+.note{color:var(--muted);font-size:.9rem;margin:0}
+.err{color:#D93025;font-size:.88rem;margin:4px 0 0}
+.err:empty{display:none}
+@media (prefers-color-scheme: dark){.err{color:#FF8A80}}
+input[aria-invalid="true"]{border-color:#D93025}
+label .note{font-weight:400}
+.pinrow{display:flex;gap:8px;flex-wrap:wrap}
+.pinrow input{flex:1 1 220px;width:auto}
+.btn.small{padding:10px 16px;font-size:.95rem}
+footer{padding:28px 0 40px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+footer p{margin:6px 0}
+footer a,.note a{color:var(--text)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <picture>
+      <source srcset="/phonechowk-header-dark.svg" media="(prefers-color-scheme: dark)">
+      <img src="/phonechowk-header-light.svg" alt="PhoneChowk" width="175" height="40">
+    </picture>
+    <!-- BROWSE LINK: keep only once real shops are listed (see README) -->
+    <div class="hnav">
+      <a class="btn ghost small" href="/phones">Browse phones</a>
+      <a class="btn small" href="#join">Join as a shop</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="eyebrow">Launching soon</span>
+    <h1>Buy used phones from <em>verified shops</em> near you.</h1>
+    <p class="lead">PhoneChowk brings trusted mobile shopkeepers together in one place. Browse real phones, compare prices, then visit the shop and buy with confidence.</p>
+    <div class="cta">
+      <!-- BROWSE LINK: keep only once real shops are listed (see README) -->
+      <a class="btn" href="/phones">Browse phones</a>
+      <a class="btn ghost" href="#join">I own a mobile shop</a>
+      <a class="btn ghost" href="#how">How it works</a>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <div class="grid">
+        <div class="card"><span class="num">1</span><h3>Shops list their phones</h3><p>Only verified shopkeepers with a real, visitable shop can post, with photos, condition and price.</p></div>
+        <div class="card"><span class="num">2</span><h3>You filter and compare</h3><p>Search by brand, price, variant and condition, such as 9/10, to find the right phone fast.</p></div>
+        <div class="card"><span class="num">3</span><h3>Contact and visit</h3><p>Message the shop on WhatsApp, agree on a price, and check the phone in person before you pay.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shops" id="join">
+    <div class="wrap">
+      <h2>Own a mobile shop? Join PhoneChowk.</h2>
+      <p class="offer">Founding offer: registration is free for the first 10 shops.</p>
+      <ul class="checks">
+        <li>Reach buyers searching for used phones in your city</li>
+        <li>Your own shop page with all your listings</li>
+        <li>A "Verified Shop" badge after a quick check of your shop and CNIC</li>
+        <li>No individual sellers, so buyers trust every listing</li>
+      </ul>
+      <br>
+      <form id="join-form" novalidate>
+        <div>
+          <label for="name">Your name</label>
+          <input id="name" name="name" autocomplete="name" maxlength="60" required aria-describedby="err-name">
+          <p class="err" id="err-name" role="alert"></p>
+        </div>
+        <div>
+          <label for="shop">Shop name</label>
+          <input id="shop" name="shop" autocomplete="organization" maxlength="80" required aria-describedby="err-shop">
+          <p class="err" id="err-shop" role="alert"></p>
+        </div>
+        <div>
+          <label for="phone">Mobile number <span class="note">(11 digits, like 0300 1234567)</span></label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03XX XXXXXXX" maxlength="18" required aria-describedby="err-phone">
+          <p class="err" id="err-phone" role="alert"></p>
+        </div>
+        <div>
+          <label for="wa">WhatsApp number <span class="note">(optional)</span></label>
+          <input id="wa" name="wa" type="tel" inputmode="tel" placeholder="Leave empty if same as mobile" maxlength="18" aria-describedby="err-wa">
+          <p class="err" id="err-wa" role="alert"></p>
+        </div>
+        <div>
+          <label for="area">City and area</label>
+          <input id="area" name="area" placeholder="City, market or road" maxlength="80" required aria-describedby="err-area">
+          <p class="err" id="err-area" role="alert"></p>
+        </div>
+        <div>
+          <label for="landmark">Landmark <span class="note">(optional)</span></label>
+          <input id="landmark" name="landmark" placeholder="Near a mosque, school, chowk or famous shop" maxlength="80">
+        </div>
+        <div>
+          <label for="pin">Shop location pin <span class="note">(optional, recommended)</span></label>
+          <div class="pinrow">
+            <input id="pin" name="pin" type="url" inputmode="url" placeholder="Paste a Google Maps link" maxlength="300" aria-describedby="pin-status err-pin">
+            <button class="btn ghost small" type="button" id="pin-btn">Use my current location</button>
+          </div>
+          <p class="note" id="pin-status" role="status">Tap the button while you are at your shop, or paste a link from Google Maps.</p>
+          <p class="err" id="err-pin" role="alert"></p>
+        </div>
+        <button class="btn" type="submit">Send on WhatsApp</button>
+        <p class="note">By sending this form you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+        <p class="note" id="form-msg" role="status">This opens WhatsApp with your details filled in. We will contact you to verify your shop.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>PhoneChowk</strong> is a listing marketplace. Prices and phone conditions are set by each shop. Buyers and shops deal directly, and PhoneChowk is not a party to any sale. Please inspect any phone in person before paying.</p>
+    <p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a></p>
+    <p>&copy; <span id="yr">2026</span> PhoneChowk</p>
+  </div>
+</footer>
+
+<script src="/config.js"></script>
+<script>
+  var WHATSAPP_NUMBER = (window.PHONECHOWK && window.PHONECHOWK.whatsapp) || "";
+
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  var form = document.getElementById("join-form");
+  var msg = document.getElementById("form-msg");
+  var pinInput = document.getElementById("pin");
+  var pinBtn = document.getElementById("pin-btn");
+  var pinStatus = document.getElementById("pin-status");
+
+  function setErr(id, text) {
+    document.getElementById("err-" + id).textContent = text || "";
+    var el = document.getElementById(id);
+    if (text) { el.setAttribute("aria-invalid", "true"); } else { el.removeAttribute("aria-invalid"); }
+  }
+
+  function normalizePhone(v) {
+    var d = v.replace(/[\s\-()]/g, "");
+    if (/^\+?923\d{9}$/.test(d)) { return "0" + d.replace(/^\+?92/, ""); }
+    if (/^03\d{9}$/.test(d)) { return d; }
+    return null;
+  }
+
+  ["phone", "wa"].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener("input", function () {
+      el.value = el.value.replace(/[^0-9+\-\s()]/g, "");
+      if (el.getAttribute("aria-invalid")) { setErr(id, ""); }
+    });
+    el.addEventListener("blur", function () {
+      var v = el.value.trim();
+      setErr(id, v && !normalizePhone(v) ? "Enter a valid mobile number, like 03XX XXXXXXX." : "");
+    });
+  });
+
+  pinBtn.addEventListener("click", function () {
+    if (!navigator.geolocation) {
+      pinStatus.textContent = "This browser cannot share location. Paste a Google Maps link instead.";
+      return;
+    }
+    pinBtn.disabled = true;
+    pinStatus.textContent = "Getting your location...";
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var lat = pos.coords.latitude.toFixed(6);
+      var lng = pos.coords.longitude.toFixed(6);
+      pinInput.value = "https://www.google.com/maps?q=" + lat + "," + lng;
+      setErr("pin", "");
+      pinStatus.textContent = "Location added (accurate to about " + Math.round(pos.coords.accuracy) + " m). Best done while you are at your shop.";
+      pinBtn.disabled = false;
+    }, function (err) {
+      pinStatus.textContent = err.code === 1
+        ? "Location permission was denied. Allow it in your browser settings, or paste a Google Maps link instead."
+        : "Could not get your location. Paste a Google Maps link instead.";
+      pinBtn.disabled = false;
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("name").value.trim();
+    var shop = document.getElementById("shop").value.trim();
+    var phoneRaw = document.getElementById("phone").value.trim();
+    var area = document.getElementById("area").value.trim();
+    var pin = pinInput.value.trim();
+    var phone = normalizePhone(phoneRaw);
+    var waRaw = document.getElementById("wa").value.trim();
+    var waNum = waRaw ? normalizePhone(waRaw) : "";
+    var landmark = document.getElementById("landmark").value.trim();
+    var firstBad = null;
+
+    function check(id, bad, text) {
+      setErr(id, bad ? text : "");
+      if (bad && !firstBad) { firstBad = id; }
+    }
+    check("name", name.length < 2, "Please enter your name.");
+    check("shop", shop.length < 2, "Please enter your shop name.");
+    check("phone", !phone, "Enter a valid mobile number, like 03XX XXXXXXX.");
+    check("wa", waRaw !== "" && !waNum, "Enter a valid WhatsApp number, or leave it empty.");
+    check("area", area.length < 3, "Please enter your city and area.");
+    check("pin", pin !== "" && !/^https?:\/\/\S+$/i.test(pin), "Paste a full link that starts with https://");
+
+    if (firstBad) {
+      msg.textContent = "Please fix the highlighted fields.";
+      document.getElementById(firstBad).focus();
+      return;
+    }
+    if (!/^\d{11,15}$/.test(WHATSAPP_NUMBER)) {
+      msg.textContent = "This form is not connected yet. Please try again soon.";
+      return;
+    }
+    msg.textContent = "Opening WhatsApp...";
+    var text = "Hi PhoneChowk, I want to register my shop.\n" +
+      "Name: " + name + "\n" +
+      "Shop: " + shop + "\n" +
+      "Mobile: " + phone + "\n" +
+      "WhatsApp: " + (waNum || "same as mobile") + "\n" +
+      "Location: " + area +
+      (landmark ? "\nLandmark: " + landmark : "") +
+      (pin ? "\nPin: " + pin : "");
+    window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+  });
+</script>
+</body>
+</html>

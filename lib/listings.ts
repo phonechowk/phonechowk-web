@@ -1,0 +1,138 @@
+import { getSupabase, hasSupabase, listingImageUrl } from "./supabase";
+import { SEED_BRANDS, SEED_LISTINGS } from "./seed";
+import type { Brand, Filters, Listing, ListingStatus, Pta } from "./types";
+
+const PUBLIC_STATUSES: ListingStatus[] = ["active", "reserved", "sold"];
+const PAGE_LIMIT = 60;
+
+// Note: IMEI is deliberately not selected anywhere. It is private (shop and admin only).
+const SELECT = `
+  id, model, storage_gb, ram_gb, color, condition_score, battery_health, pta,
+  price_pkr, accessories, warranty_note, description, status, created_at,
+  brands!inner(name, slug),
+  shops!inner(id, name, slug, area, phone, whatsapp, maps_url),
+  listing_images(path, position)
+`;
+
+// Supabase returns nested rows whose exact shape depends on the query,
+// so this one mapping function is the only place that touches them.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapRow(row: any): Listing {
+  const brand = Array.isArray(row.brands) ? row.brands[0] : row.brands;
+  const shop = Array.isArray(row.shops) ? row.shops[0] : row.shops;
+  const images = [...(row.listing_images ?? [])]
+    .sort((a: { position: number }, b: { position: number }) => a.position - b.position)
+    .map((i: { path: string }) => listingImageUrl(i.path));
+  return {
+    id: row.id,
+    brand: brand.name,
+    brandSlug: brand.slug,
+    model: row.model,
+    storageGb: row.storage_gb,
+    ramGb: row.ram_gb,
+    color: row.color,
+    condition: row.condition_score,
+    batteryHealth: row.battery_health,
+    pta: row.pta as Pta,
+    pricePkr: row.price_pkr,
+    accessories: row.accessories,
+    warrantyNote: row.warranty_note,
+    description: row.description,
+    status: row.status,
+    createdAt: row.created_at,
+    images,
+    shop: {
+      id: shop.id,
+      name: shop.name,
+      slug: shop.slug,
+      area: shop.area,
+      phone: shop.phone,
+      whatsapp: shop.whatsapp,
+      mapsUrl: shop.maps_url,
+    },
+  };
+}
+
+// Available and reserved phones first, sold ones last (they stay visible, marked as sold).
+function soldLast(rows: Listing[]): Listing[] {
+  const rank = (l: Listing) => (l.status === "sold" ? 1 : 0);
+  return rows
+    .map((l, i) => ({ l, i }))
+    .sort((a, b) => rank(a.l) - rank(b.l) || a.i - b.i)
+    .map((x) => x.l);
+}
+
+export async function getBrands(): Promise<Brand[]> {
+  const sb = getSupabase();
+  if (!sb) return SEED_BRANDS;
+  const { data, error } = await sb.from("brands").select("name, slug").order("name");
+  if (error) {
+    console.error("brands query failed:", error.message);
+    return [];
+  }
+  return data ?? [];
+}
+
+export async function getListings(f: Filters): Promise<{ rows: Listing[]; failed: boolean }> {
+  const sb = getSupabase();
+
+  if (!sb) {
+    let rows = SEED_LISTINGS.filter(
+      (l) =>
+        (!f.brand || l.brandSlug === f.brand) &&
+        (f.min === undefined || l.pricePkr >= f.min) &&
+        (f.max === undefined || l.pricePkr <= f.max) &&
+        (!f.storage || l.storageGb === f.storage) &&
+        (!f.condition || l.condition >= f.condition) &&
+        (!f.pta || l.pta === f.pta),
+    );
+    rows = [...rows].sort((a, b) =>
+      f.sort === "price_asc"
+        ? a.pricePkr - b.pricePkr
+        : f.sort === "price_desc"
+          ? b.pricePkr - a.pricePkr
+          : b.createdAt.localeCompare(a.createdAt),
+    );
+    return { rows: soldLast(rows), failed: false };
+  }
+
+  let q = sb.from("listings").select(SELECT).in("status", PUBLIC_STATUSES);
+  if (f.brand) q = q.eq("brands.slug", f.brand);
+  if (f.min !== undefined) q = q.gte("price_pkr", f.min);
+  if (f.max !== undefined) q = q.lte("price_pkr", f.max);
+  if (f.storage) q = q.eq("storage_gb", f.storage);
+  if (f.condition) q = q.gte("condition_score", f.condition);
+  if (f.pta) q = q.eq("pta", f.pta);
+  q =
+    f.sort === "price_asc"
+      ? q.order("price_pkr", { ascending: true })
+      : f.sort === "price_desc"
+        ? q.order("price_pkr", { ascending: false })
+        : q.order("created_at", { ascending: false });
+
+  const { data, error } = await q.limit(PAGE_LIMIT);
+  if (error) {
+    console.error("listings query failed:", error.message);
+    return { rows: [], failed: true };
+  }
+  return { rows: soldLast((data ?? []).map(mapRow)), failed: false };
+}
+
+export async function getListing(id: string): Promise<Listing | null> {
+  const sb = getSupabase();
+  if (!sb) return SEED_LISTINGS.find((l) => l.id === id) ?? null;
+
+  const { data, error } = await sb
+    .from("listings")
+    .select(SELECT)
+    .eq("id", id)
+    .in("status", PUBLIC_STATUSES)
+    .maybeSingle();
+  if (error) {
+    console.error("listing query failed:", error.message);
+    return null;
+  }
+  return data ? mapRow(data) : null;
+}
+
+export { hasSupabase };

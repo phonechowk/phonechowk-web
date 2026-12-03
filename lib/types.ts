@@ -1,0 +1,49 @@
+export type Pta = "pta_approved" | "non_pta" | "unknown";
+export type ListingStatus = "active" | "reserved" | "sold";
+export type Sort = "newest" | "price_asc" | "price_desc";
+
+export interface ShopInfo {
+  id: string;
+  name: string;
+  slug: string;
+  area: string;
+  phone: string; // 03XXXXXXXXX
+  whatsapp: string | null; // 03XXXXXXXXX
+  mapsUrl: string | null;
+}
+
+export interface Listing {
+  id: string;
+  brand: string;
+  brandSlug: string;
+  model: string;
+  storageGb: number | null;
+  ramGb: number | null;
+  color: string | null;
+  condition: number; // 1 to 10
+  batteryHealth: number | null; // 1 to 100
+  pta: Pta;
+  pricePkr: number;
+  accessories: string | null;
+  warrantyNote: string | null;
+  description: string | null;
+  status: ListingStatus;
+  createdAt: string;
+  images: string[]; // full public URLs, in order
+  shop: ShopInfo;
+}
+
+export interface Brand {
+  name: string;
+  slug: string;
+}
+
+export interface Filters {
+  brand?: string;
+  min?: number;
+  max?: number;
+  storage?: number;
+  condition?: number;
+  pta?: Pta;
+  sort: Sort;
+}
