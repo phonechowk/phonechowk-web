@@ -51,30 +51,51 @@ function slugify(s: string): string {
     .slice(0, 40);
 }
 
-async function uploadTo(supabase: Supa, bucket: string, path: string, img: CheckedImage): Promise<boolean> {
-  const { error } = await supabase.storage.from(bucket).upload(path, img.bytes, { contentType: img.type, upsert: false });
-  return !error;
+// Returns null on success, or the error text.
+async function uploadTo(supabase: Supa, bucket: string, path: string, img: CheckedImage): Promise<string | null> {
+  const body = new Blob([img.bytes as BlobPart], { type: img.type });
+  const { error } = await supabase.storage.from(bucket).upload(path, body, { contentType: img.type, upsert: false });
+  return error ? error.message || "upload error" : null;
 }
 
-function done(path: string, kind: "ok" | "err", code: string): never {
+// Go back to a page with a short code (the page turns it into words).
+// `detail` is the database's own error text. It helps us find the cause. It never contains documents or photos.
+function done(path: string, kind: "ok" | "err", code: string, detail?: string): never {
   revalidatePath("/shop");
   revalidatePath("/phones");
-  redirect(`${path}?${kind}=${code}`);
+  const d = detail ? `&d=${encodeURIComponent(detail.slice(0, 160))}` : "";
+  if (detail) console.error(`[shop] ${code}: ${detail.slice(0, 160)}`);
+  redirect(`${path}?${kind}=${code}${d}`);
 }
 
 // ---- shop profile + documents ---------------------------------------------------------------
 
 export async function saveShop(formData: FormData) {
   const { supabase, user, shop } = await getShopContext();
-  const input = parseShopForm(formData);
-  if (!input) done("/shop/setup", "err", "bad_shop");
+  const parsed = parseShopForm(formData);
+  if (!parsed.ok) done("/shop/setup", "err", parsed.error);
+  const input = parsed.value;
 
-  const front = await readImages(formData, "cnic_front", MAX_KYC_PHOTO_BYTES);
-  const back = await readImages(formData, "cnic_back", MAX_KYC_PHOTO_BYTES);
-  const photo = await readImages(formData, "shop_photo", MAX_KYC_PHOTO_BYTES);
-  if (!front || !back || !photo) done("/shop/setup", "err", "bad_image");
-  if (front.length > 1 || back.length > 1 || photo.length > 1) done("/shop/setup", "err", "bad_image");
-  if (!shop && (front.length === 0 || back.length === 0 || photo.length === 0)) done("/shop/setup", "err", "need_docs");
+  const DOCS = [
+    { field: "cnic_front", col: "cnic_front_path", label: "cnic-front", key: "cnic_front" },
+    { field: "cnic_back", col: "cnic_back_path", label: "cnic-back", key: "cnic_back" },
+    { field: "shop_photo", col: "shop_photo_path", label: "shop", key: "shop_photo" },
+  ] as const;
+
+  // Which documents did this shop already upload earlier?
+  const { data: oldKyc } = shop
+    ? await supabase.from("shop_kyc").select("cnic_front_path,cnic_back_path,shop_photo_path").eq("shop_id", shop.id).maybeSingle()
+    : { data: null };
+  const had = (oldKyc ?? {}) as Record<string, string | null>;
+
+  const picked: Record<string, CheckedImage | undefined> = {};
+  for (const d of DOCS) {
+    const list = await readImages(formData, d.field, MAX_KYC_PHOTO_BYTES);
+    if (!list || list.length > 1) done("/shop/setup", "err", `bad_${d.key}`);
+    picked[d.field] = list[0];
+    // Every document must exist: either uploaded now, or uploaded before.
+    if (!list[0] && !had[d.col]) done("/shop/setup", "err", `doc_${d.key}`);
+  }
 
   const row = {
     name: input.name,
@@ -89,7 +110,7 @@ export async function saveShop(formData: FormData) {
   let shopId = shop?.id;
   if (shop) {
     const { error } = await supabase.from("shops").update(row).eq("id", shop.id);
-    if (error) done("/shop/setup", "err", "failed");
+    if (error) done("/shop/setup", "err", "save_shop", error.message);
   } else {
     const slug = `${slugify(input.name) || "shop"}-${randomUUID().slice(0, 5)}`;
     const { data, error } = await supabase
@@ -97,28 +118,25 @@ export async function saveShop(formData: FormData) {
       .insert({ ...row, slug, owner_id: user.id })
       .select("id")
       .single();
-    if (error || !data) done("/shop/setup", "err", "failed");
+    if (error || !data) done("/shop/setup", "err", "save_shop", error?.message);
     shopId = data.id as string;
   }
 
-  // Documents go in the PRIVATE "kyc" bucket. We never log or print them.
+  // Documents go in the PRIVATE "kyc" bucket. We never log or print the files themselves.
   const paths: Record<string, string> = {};
-  const jobs: [string, CheckedImage | undefined, string][] = [
-    ["cnic_front_path", front[0], "cnic-front"],
-    ["cnic_back_path", back[0], "cnic-back"],
-    ["shop_photo_path", photo[0], "shop"],
-  ];
-  for (const [col, img, label] of jobs) {
+  for (const d of DOCS) {
+    const img = picked[d.field];
     if (!img) continue;
-    const path = `${shopId}/${label}-${randomUUID()}.${img.ext}`;
-    if (!(await uploadTo(supabase, "kyc", path, img))) done("/shop/setup", "err", "upload_failed");
-    paths[col] = path;
+    const path = `${shopId}/${d.label}-${randomUUID()}.${img.ext}`;
+    const failed = await uploadTo(supabase, "kyc", path, img);
+    if (failed) done("/shop/setup", "err", `up_${d.key}`, failed);
+    paths[d.col] = path;
   }
   if (Object.keys(paths).length > 0) {
     const { error } = await supabase
       .from("shop_kyc")
       .upsert({ shop_id: shopId, ...paths, submitted_at: new Date().toISOString() });
-    if (error) done("/shop/setup", "err", "failed");
+    if (error) done("/shop/setup", "err", "save_shop", error.message);
   }
   done("/shop", "ok", shop ? "saved" : "submitted");
 }
@@ -132,8 +150,9 @@ async function saveImei(supabase: Supa, listingId: string, imei: string | null) 
 
 export async function createListing(formData: FormData) {
   const { supabase, shop } = await requireApprovedShop();
-  const input = parseListingForm(formData);
-  if (!input) done("/shop/phones/new", "err", "bad_phone");
+  const parsed = parseListingForm(formData);
+  if (!parsed.ok) done("/shop/phones/new", "err", parsed.error);
+  const input = parsed.value;
   const images = await readImages(formData, "photos", MAX_LISTING_PHOTO_BYTES);
   if (!images) done("/shop/phones/new", "err", "bad_image");
   if (images.length > MAX_PHOTOS) done("/shop/phones/new", "err", "too_many");
@@ -161,20 +180,22 @@ export async function createListing(formData: FormData) {
     })
     .select("id")
     .single();
-  if (error || !data) done("/shop/phones/new", "err", "failed");
+  if (error || !data) done("/shop/phones/new", "err", "save_phone", error?.message);
   const id = data.id as string;
 
   await saveImei(supabase, id, input.imei);
 
   let uploaded = 0;
+  let upErr = "";
   for (const [i, img] of images.entries()) {
     const path = `${shop.id}/${id}/${randomUUID()}.${img.ext}`;
-    if (!(await uploadTo(supabase, "listing-images", path, img))) break;
+    const failed = await uploadTo(supabase, "listing-images", path, img);
+    if (failed) { upErr = failed; break; }
     const { error: e2 } = await supabase.from("listing_images").insert({ listing_id: id, path, position: i });
-    if (e2) break;
+    if (e2) { upErr = e2.message; break; }
     uploaded++;
   }
-  if (uploaded < images.length) done(`/shop/phones/${id}`, "err", "upload_failed");
+  if (uploaded < images.length) done(`/shop/phones/${id}`, "err", "upload_failed", upErr);
 
   if (publish) await supabase.from("listings").update({ status: "active" }).eq("id", id);
   done("/shop", "ok", publish ? "published" : "draft_saved");
@@ -189,8 +210,9 @@ export async function updateListing(formData: FormData) {
   const { data: current } = await supabase.from("listings").select("id,status").eq("id", id).eq("shop_id", shop.id).maybeSingle();
   if (!current) redirect("/shop");
 
-  const input = parseListingForm(formData);
-  if (!input) done(here, "err", "bad_phone");
+  const parsed = parseListingForm(formData);
+  if (!parsed.ok) done(here, "err", parsed.error);
+  const input = parsed.value;
   const fresh = await readImages(formData, "photos", MAX_LISTING_PHOTO_BYTES);
   if (!fresh) done(here, "err", "bad_image");
 
@@ -210,9 +232,10 @@ export async function updateListing(formData: FormData) {
   let next = keep.reduce((m, e) => Math.max(m, e.position), -1) + 1;
   for (const img of fresh) {
     const path = `${shop.id}/${id}/${randomUUID()}.${img.ext}`;
-    if (!(await uploadTo(supabase, "listing-images", path, img))) done(here, "err", "upload_failed");
+    const failed = await uploadTo(supabase, "listing-images", path, img);
+    if (failed) done(here, "err", "upload_failed", failed);
     const { error } = await supabase.from("listing_images").insert({ listing_id: id, path, position: next++ });
-    if (error) done(here, "err", "upload_failed");
+    if (error) done(here, "err", "upload_failed", error.message);
   }
 
   const patch: Record<string, unknown> = {
@@ -231,7 +254,7 @@ export async function updateListing(formData: FormData) {
   };
   if (publish && current.status === "draft") patch.status = "active";
   const { error } = await supabase.from("listings").update(patch).eq("id", id).eq("shop_id", shop.id);
-  if (error) done(here, "err", "failed");
+  if (error) done(here, "err", "save_phone", error.message);
   await saveImei(supabase, id, input.imei);
   revalidatePath(`/phones/${id}`);
   done("/shop", "ok", "saved");

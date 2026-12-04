@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Badge from "@/components/Badge";
+import FormNotice from "@/components/FormNotice";
 import SubmitButton from "@/components/SubmitButton";
 import { formatPkr } from "@/lib/format";
 import { getShopContext } from "@/lib/shopSession";
@@ -23,7 +24,6 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
   const sp = await searchParams;
   const { supabase, shop } = await getShopContext();
   const s = t.shop;
-  const err = typeof sp.err === "string" ? (s.errors as Record<string, string>)[sp.err] : null;
   const ok = typeof sp.ok === "string" ? ((s.ok as Record<string, string>)[sp.ok] ?? s.saved) : null;
 
   if (!shop) {
@@ -44,6 +44,13 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
     </div>
   );
 
+  const { data: kyc } = await supabase
+    .from("shop_kyc")
+    .select("cnic_front_path,cnic_back_path,shop_photo_path")
+    .eq("shop_id", shop.id)
+    .maybeSingle();
+  const docsDone = Boolean(kyc?.cnic_front_path && kyc?.cnic_back_path && kyc?.shop_photo_path);
+
   let listings: Row[] = [];
   if (shop.status === "approved") {
     const { data } = await supabase
@@ -58,11 +65,18 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
   return (
     <div>
       <h1 className="m-0 text-3xl font-extrabold tracking-tight">{fmt(s.welcome, { name: shop.name })}</h1>
-      {err && <p role="alert" className="mb-4 mt-4 rounded-xl border border-line bg-surface p-4 font-semibold">{err}</p>}
+      <div className="mt-4"><FormNotice sp={sp} /></div>
       {ok && <p role="status" className="mb-4 mt-4 rounded-xl border border-line bg-surface p-4 font-semibold">{ok}</p>}
 
       <div className="mt-4" />
-      {shop.status === "pending" && notice(s.pendingTitle, s.pendingBody)}
+      {shop.status === "pending" && !docsDone && (
+        <div role="status" className="mb-6 rounded-2xl border border-brand bg-soft p-4">
+          <h2 className="m-0 text-lg font-bold">{s.docsMissingTitle}</h2>
+          <p className="m-0 mt-1">{s.docsMissingBody}</p>
+          <Link href="/shop/setup" className="btn mt-3">{s.docsMissingCta}</Link>
+        </div>
+      )}
+      {shop.status === "pending" && docsDone && notice(s.pendingTitle, s.pendingBody)}
       {shop.status === "rejected" &&
         notice(s.rejectedTitle, s.rejectedBody, shop.rejection_reason ? fmt(s.rejectedReason, { reason: shop.rejection_reason }) : undefined)}
       {shop.status === "suspended" && notice(s.suspendedTitle, s.suspendedBody)}

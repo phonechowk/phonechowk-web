@@ -1,3 +1,4 @@
+import FormNotice from "@/components/FormNotice";
 import SelectField from "@/components/SelectField";
 import SubmitButton from "@/components/SubmitButton";
 import ImagePicker from "@/components/ImagePicker";
@@ -15,13 +16,12 @@ export default async function SetupPage({ searchParams }: { searchParams: Search
   const { data: kyc } = shop
     ? await supabase.from("shop_kyc").select("cnic_front_path,cnic_back_path,shop_photo_path").eq("shop_id", shop.id).maybeSingle()
     : { data: null };
-  const err = typeof sp.err === "string" ? (s.errors as Record<string, string>)[sp.err] : null;
 
   return (
     <div className="max-w-xl">
       <h1 className="m-0 text-3xl font-extrabold tracking-tight">{shop ? s.profileTitle : s.noShopTitle}</h1>
       <p className="mb-5 mt-2 text-muted">{shop ? s.profileSub : s.noShopBody}</p>
-      {err && <p role="alert" className="mb-4 rounded-xl border border-line bg-surface p-4 font-semibold">{err}</p>}
+      <FormNotice sp={sp} />
 
       <form action={saveShop} className="grid gap-4">
         <div>

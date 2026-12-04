@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import FormNotice from "@/components/FormNotice";
 import ListingForm, { type FormListing } from "@/components/ListingForm";
 import { UUID_RE } from "@/lib/format";
 import { requireApprovedShop } from "@/lib/shopSession";
@@ -28,12 +29,11 @@ export default async function EditPhone({ params, searchParams }: { params: Para
     supabase.from("listing_images").select("id,path,position").eq("listing_id", id).order("position"),
     supabase.from("listing_private").select("imei").eq("listing_id", id).maybeSingle(),
   ]);
-  const err = typeof sp.err === "string" ? (t.shop.errors as Record<string, string>)[sp.err] : null;
 
   return (
     <div className="max-w-xl">
       <h1 className="m-0 mb-5 text-3xl font-extrabold tracking-tight">{t.shop.editPhone}</h1>
-      {err && <p role="alert" className="mb-4 rounded-xl border border-line bg-surface p-4 font-semibold">{err}</p>}
+      <FormNotice sp={sp} />
       <ListingForm
         action={updateListing}
         brands={brands ?? []}

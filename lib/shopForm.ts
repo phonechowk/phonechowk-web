@@ -37,7 +37,9 @@ export type ShopInput = {
   mapsUrl: string | null;
 };
 
-export function parseShopForm(fd: FormData): ShopInput | null {
+export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
+
+export function parseShopForm(fd: FormData): Parsed<ShopInput> {
   const name = text(fd.get("name"), 60);
   const phone = cleanMobile(fd.get("phone"));
   const waRaw = cleanMobile(fd.get("whatsapp"));
@@ -45,17 +47,16 @@ export function parseShopForm(fd: FormData): ShopInput | null {
   const area = text(fd.get("area"), 60);
   const address = text(fd.get("address"), 200);
   const mapsRaw = text(fd.get("maps_url"), 300);
-  if (name.length < 2 || area.length < 2 || cityId === null || !PK_MOBILE.test(phone)) return null;
-  if (waRaw && !PK_MOBILE.test(waRaw)) return null;
-  if (mapsRaw && !safeUrl(mapsRaw)) return null;
+  const bad = (error: string) => ({ ok: false as const, error });
+  if (name.length < 2) return bad("shop_name");
+  if (!PK_MOBILE.test(phone)) return bad("shop_phone");
+  if (waRaw && !PK_MOBILE.test(waRaw)) return bad("shop_whatsapp");
+  if (cityId === null) return bad("shop_city");
+  if (area.length < 2) return bad("shop_area");
+  if (mapsRaw && !safeUrl(mapsRaw)) return bad("shop_maps");
   return {
-    name,
-    phone,
-    whatsapp: waRaw || null,
-    cityId,
-    area,
-    address: address || null,
-    mapsUrl: mapsRaw ? safeUrl(mapsRaw) : null,
+    ok: true,
+    value: { name, phone, whatsapp: waRaw || null, cityId, area, address: address || null, mapsUrl: mapsRaw ? safeUrl(mapsRaw) : null },
   };
 }
 
@@ -75,14 +76,18 @@ export type ListingInput = {
   imei: string | null;
 };
 
-export function parseListingForm(fd: FormData): ListingInput | null {
+export function parseListingForm(fd: FormData): Parsed<ListingInput> {
   const brandId = intIn(fd.get("brand_id"), 1, 32767);
   const model = text(fd.get("model"), 60);
   const condition = intIn(fd.get("condition"), 1, 10);
   const pricePkr = intIn(fd.get("price"), 1, 100_000_000);
   const pta = String(fd.get("pta") ?? "unknown") as (typeof PTA)[number];
-  if (brandId === null || model.length < 2 || condition === null || pricePkr === null) return null;
-  if (!PTA.includes(pta)) return null;
+  const bad = (error: string) => ({ ok: false as const, error });
+  if (brandId === null) return bad("ph_brand");
+  if (model.length < 2) return bad("ph_model");
+  if (condition === null) return bad("ph_condition");
+  if (pricePkr === null) return bad("ph_price");
+  if (!PTA.includes(pta)) return bad("ph_pta");
 
   const storageRaw = String(fd.get("storage") ?? "");
   const ramRaw = String(fd.get("ram") ?? "");
@@ -91,12 +96,12 @@ export function parseListingForm(fd: FormData): ListingInput | null {
   const storageGb = storageRaw ? intIn(storageRaw, 1, 4096) : null;
   const ramGb = ramRaw ? intIn(ramRaw, 1, 64) : null;
   const battery = batteryRaw ? intIn(batteryRaw, 1, 100) : null;
-  if (storageRaw && storageGb === null) return null;
-  if (ramRaw && ramGb === null) return null;
-  if (batteryRaw && battery === null) return null;
-  if (imeiRaw && !/^[0-9]{15}$/.test(imeiRaw)) return null;
+  if (storageRaw && storageGb === null) return bad("ph_storage");
+  if (ramRaw && ramGb === null) return bad("ph_ram");
+  if (batteryRaw && battery === null) return bad("ph_battery");
+  if (imeiRaw && !/^[0-9]{15}$/.test(imeiRaw)) return bad("ph_imei");
 
-  return {
+  return { ok: true, value: {
     brandId,
     model,
     storageGb,
@@ -110,7 +115,7 @@ export function parseListingForm(fd: FormData): ListingInput | null {
     warranty: text(fd.get("warranty"), 100) || null,
     description: multiline(fd.get("description"), 1000) || null,
     imei: imeiRaw || null,
-  };
+  } };
 }
 
 // Look at the first bytes of a file to see what it really is (the file name can lie).
