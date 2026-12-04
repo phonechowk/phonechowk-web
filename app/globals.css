@@ -62,6 +62,9 @@ summary:focus-visible {
   .field {
     @apply min-h-12 w-full rounded-[10px] border-[1.5px] border-line bg-bg px-3 py-2 text-base text-ink;
   }
+  .field[aria-invalid="true"] {
+    @apply border-red-600;
+  }
   .label {
     @apply mb-1 block text-sm font-semibold;
   }

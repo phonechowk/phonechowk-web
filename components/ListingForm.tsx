@@ -1,3 +1,4 @@
+import Form from "@/components/Form";
 import ImagePicker from "@/components/ImagePicker";
 import SelectField from "@/components/SelectField";
 import SubmitButton from "@/components/SubmitButton";
@@ -39,7 +40,7 @@ export default function ListingForm({
   const s = t.shop;
   const notSet = { value: "", label: s.notSet };
   return (
-    <form action={action} className="grid gap-5">
+    <Form action={action} className="grid gap-5">
       {listing && <input type="hidden" name="id" value={listing.id} />}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -51,7 +52,7 @@ export default function ListingForm({
         />
         <div>
           <label className="label" htmlFor="model">{s.model}</label>
-          <input id="model" name="model" required minLength={2} maxLength={60} placeholder={s.modelHint} defaultValue={listing?.model} className="field" />
+          <input id="model" name="model" required minLength={2} maxLength={60} data-error={s.errors.ph_model} placeholder={s.modelHint} defaultValue={listing?.model} className="field" />
         </div>
         <SelectField
           name="storage"
@@ -77,7 +78,7 @@ export default function ListingForm({
         />
         <div>
           <label className="label" htmlFor="battery">{s.battery}</label>
-          <input id="battery" name="battery" type="number" inputMode="numeric" min={1} max={100} defaultValue={listing?.battery_health ?? ""} className="field" />
+          <input id="battery" name="battery" type="number" inputMode="numeric" min={1} max={100} data-error={s.errors.ph_battery} defaultValue={listing?.battery_health ?? ""} className="field" />
         </div>
         <SelectField
           name="pta"
@@ -87,7 +88,7 @@ export default function ListingForm({
         />
         <div>
           <label className="label" htmlFor="price">{s.price}</label>
-          <input id="price" name="price" type="number" inputMode="numeric" required min={1} max={100000000} defaultValue={listing?.price_pkr} className="field" />
+          <input id="price" name="price" type="number" inputMode="numeric" required min={1} max={100000000} data-error={s.errors.ph_price} defaultValue={listing?.price_pkr} className="field" />
         </div>
         <div>
           <label className="label" htmlFor="accessories">{s.accessories}</label>
@@ -105,7 +106,7 @@ export default function ListingForm({
       </div>
       <div>
         <label className="label" htmlFor="imei">{s.imei}</label>
-        <input id="imei" name="imei" inputMode="numeric" pattern="[0-9 ]{15,17}" maxLength={17} defaultValue={listing?.imei ?? ""} className="field" />
+        <input id="imei" name="imei" inputMode="numeric" pattern="[0-9 ]{15,17}" maxLength={17} data-error={s.errors.ph_imei} defaultValue={listing?.imei ?? ""} className="field" />
         <p className="m-0 mt-1 text-sm text-muted">{s.imeiHint}</p>
       </div>
 
@@ -125,6 +126,6 @@ export default function ListingForm({
           </>
         )}
       </div>
-    </form>
+    </Form>
   );
 }

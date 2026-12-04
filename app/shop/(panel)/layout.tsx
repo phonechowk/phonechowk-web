@@ -15,6 +15,9 @@ export default async function ShopPanelLayout({ children }: { children: React.Re
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/shop/login");
+  // Admin logins are not shop logins. (The demo shop belongs to the admin; use a separate test shop login.)
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (isAdmin === true) redirect("/admin");
 
   return (
     <div className="mx-auto max-w-[60rem] px-5 py-6">

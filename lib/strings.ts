@@ -115,7 +115,14 @@ export const en = {
       "Ask for a receipt and for anything the shop promised, such as a charger, box or warranty.",
     ],
   },
+  form: {
+    required: "Please fill in this field.",
+    invalid: "Please check this value.",
+    range: "This number is not in the allowed range.",
+  },
   shop: {
+    emailMissing: "Please enter your email address.",
+    passwordMissing: "Please enter your password.",
     areaName: "Shop area",
     loginTitle: "Shop login",
     loginSub: "For approved PhoneChowk shops. Your login is sent to you on WhatsApp after we verify your shop.",

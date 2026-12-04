@@ -45,6 +45,7 @@ export default function ImagePicker({
   existing = [],
   removeName = "remove",
   required = false,
+  errorText,
 }: {
   name: string; // the form field name for new photos
   max: number;
@@ -53,6 +54,7 @@ export default function ImagePicker({
   existing?: Existing[]; // photos already saved (edit page)
   removeName?: string; // checkbox field name for photos to delete
   required?: boolean;
+  errorText?: string; // shown under the picker if a photo is missing
 }) {
   const fileRef = useRef<HTMLInputElement>(null); // the real field that posts with the form
   const rootRef = useRef<HTMLDivElement>(null);
@@ -110,7 +112,7 @@ export default function ImagePicker({
     "absolute right-1 top-1 inline-flex h-12 min-w-12 items-center justify-center rounded-full bg-black/70 px-3 text-sm font-bold text-white";
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} data-field>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {existing.map((p) => {
           const gone = removed.includes(p.id);
@@ -155,6 +157,7 @@ export default function ImagePicker({
             accept="image/*"
             multiple={max > 1}
             required={required && kept + files.length === 0}
+            data-error={errorText}
             className="sr-only"
             onChange={onPick}
             disabled={room <= 0 || busy}

@@ -29,7 +29,9 @@ export async function shopSignIn(formData: FormData) {
   const supabase = await createSessionClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/shop/login?error=1");
-  redirect("/shop");
+  // Team logins belong in the admin area, not in a shop.
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  redirect(isAdmin === true ? "/admin" : "/shop");
 }
 
 export async function shopSignOut() {

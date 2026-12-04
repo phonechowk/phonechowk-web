@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Form from "@/components/Form";
 import SubmitButton from "@/components/SubmitButton";
 import { shopSignIn } from "../actions";
 import { hasSupabase } from "@/lib/supabase";
@@ -21,17 +22,17 @@ export default async function ShopLogin({ searchParams }: { searchParams: Search
       {sp.error && hasSupabase && (
         <p role="alert" className="mb-4 rounded-xl border border-line bg-surface p-4 font-semibold">{s.loginError}</p>
       )}
-      <form action={shopSignIn} className="grid gap-4">
+      <Form action={shopSignIn} className="grid gap-4">
         <div>
           <label className="label" htmlFor="email">{s.email}</label>
-          <input id="email" name="email" type="email" autoComplete="username" required maxLength={200} className="field" />
+          <input id="email" name="email" type="email" autoComplete="username" required maxLength={200} data-error={s.emailMissing} className="field" />
         </div>
         <div>
           <label className="label" htmlFor="password">{s.password}</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} className="field" />
+          <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} data-error={s.passwordMissing} className="field" />
         </div>
         <SubmitButton pendingText={s.saving}>{s.logIn}</SubmitButton>
-      </form>
+      </Form>
       <p className="mt-6 text-sm text-muted">{s.needAccount}</p>
     </div>
   );
