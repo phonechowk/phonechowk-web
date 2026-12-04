@@ -46,8 +46,13 @@ export default async function AdminShop({ params, searchParams }: { params: Para
       <Link href="/admin/shops" className="font-semibold text-link underline">&larr; All shops</Link>
       <h1 className="m-0 mt-3 text-3xl font-extrabold tracking-tight">{shop.name}</h1>
       <p className="m-0 mt-1 text-muted">Status: <strong className="text-ink">{shop.status}</strong>{shop.rejection_reason ? ` (${shop.rejection_reason})` : ""}</p>
-      {sp.ok && <p role="status" className="mt-3 rounded-xl border border-line bg-surface p-3 font-semibold">Saved: {String(sp.ok)}</p>}
-      {sp.err && <p role="alert" className="mt-3 rounded-xl border border-line bg-surface p-3 font-semibold">Something went wrong.</p>}
+      {sp.ok && <p role="status" className="mt-3 rounded-xl border border-line bg-surface p-3 font-semibold">Done. Shop is now: {String(sp.ok)}</p>}
+      {sp.err && (
+        <div role="alert" className="mt-3 rounded-xl border border-line bg-surface p-3">
+          <p className="m-0 font-semibold">{sp.err === "bad_request" ? "The button sent something unexpected. Please try again." : "The change could not be saved."}</p>
+          {typeof sp.d === "string" && <p className="m-0 mt-1 break-words text-xs text-muted">Technical detail: {sp.d.slice(0, 160)}</p>}
+        </div>
+      )}
 
       <dl className="m-0 mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
         {[

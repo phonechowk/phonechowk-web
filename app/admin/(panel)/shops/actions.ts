@@ -22,7 +22,8 @@ export async function reviewShop(formData: FormData) {
   const { supabase, user } = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const decision = String(formData.get("decision") ?? "");
-  if (!UUID_RE.test(id) || !["approved", "rejected", "suspended", "pending"].includes(decision)) redirect("/admin/shops");
+  if (!UUID_RE.test(id)) redirect("/admin/shops?err=bad_request");
+  if (!["approved", "rejected", "suspended", "pending"].includes(decision)) redirect(`/admin/shops/${id}?err=bad_request`);
 
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 300);
   const now = new Date().toISOString();
@@ -34,8 +35,13 @@ export async function reviewShop(formData: FormData) {
     patch.approved_at = now;
     patch.approved_by = user.id;
   }
-  const { error } = await supabase.from("shops").update(patch).eq("id", id);
-  if (error) redirect(`/admin/shops/${id}?err=failed`);
+  // .select("id") tells us how many rows really changed (0 would mean the database refused silently).
+  const { data: changed, error } = await supabase.from("shops").update(patch).eq("id", id).select("id");
+  if (error || !changed || changed.length === 0) {
+    const why = error?.message ?? "No row was changed (the database did not allow it).";
+    console.error(`[admin] review failed: ${why.slice(0, 160)}`);
+    redirect(`/admin/shops/${id}?err=failed&d=${encodeURIComponent(why.slice(0, 160))}`);
+  }
   await supabase.from("shop_kyc").update({ reviewed_by: user.id, reviewed_at: now }).eq("shop_id", id);
   revalidatePath("/admin/shops");
   revalidatePath("/phones");
