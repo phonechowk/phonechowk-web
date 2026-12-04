@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SubmitButton from "@/components/SubmitButton";
 import { shopSignIn } from "../actions";
 import { hasSupabase } from "@/lib/supabase";
 import { t } from "@/lib/strings";
@@ -29,7 +30,7 @@ export default async function ShopLogin({ searchParams }: { searchParams: Search
           <label className="label" htmlFor="password">{s.password}</label>
           <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} className="field" />
         </div>
-        <button type="submit" className="btn">{s.logIn}</button>
+        <SubmitButton pendingText={s.saving}>{s.logIn}</SubmitButton>
       </form>
       <p className="mt-6 text-sm text-muted">{s.needAccount}</p>
     </div>

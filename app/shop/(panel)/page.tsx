@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Badge from "@/components/Badge";
-import ConfirmButton from "@/components/ConfirmButton";
+import SubmitButton from "@/components/SubmitButton";
 import { formatPkr } from "@/lib/format";
 import { getShopContext } from "@/lib/shopSession";
 import { listingImageUrl } from "@/lib/supabase";
@@ -24,7 +24,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
   const { supabase, shop } = await getShopContext();
   const s = t.shop;
   const err = typeof sp.err === "string" ? (s.errors as Record<string, string>)[sp.err] : null;
-  const ok = typeof sp.ok === "string" ? s.saved : null;
+  const ok = typeof sp.ok === "string" ? ((s.ok as Record<string, string>)[sp.ok] ?? s.saved) : null;
 
   if (!shop) {
     return (
@@ -76,6 +76,8 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
           {listings.length === 0 ? (
             <p className="text-muted">{s.noPhones}</p>
           ) : (
+            <>
+            <p className="m-0 mb-3 text-sm text-muted">{s.statusHelp}</p>
             <ul className="m-0 grid list-none gap-3 p-0">
               {listings.map((l) => {
                 const first = [...l.listing_images].sort((a, b) => a.position - b.position)[0];
@@ -84,7 +86,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                   <form action={setListingStatus}>
                     <input type="hidden" name="id" value={l.id} />
                     <input type="hidden" name="status" value={to} />
-                    <button type="submit" className={`${ghost ? "btn-ghost" : "btn"} !px-4 !text-sm`}>{label}</button>
+                    <SubmitButton pendingText={s.saving} className={`${ghost ? "btn-ghost" : "btn"} !px-4 !text-sm`}>{label}</SubmitButton>
                   </form>
                 );
                 return (
@@ -108,13 +110,13 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <Link href={`/shop/phones/${l.id}`} className="btn-ghost !px-4 !text-sm">{s.editPhone}</Link>
-                        {l.status !== "active" && status("active", s.markAvailable, false)}
+                        {l.status !== "active" && status("active", l.status === "draft" ? s.publishNow : s.markAvailable, false)}
                         {l.status !== "reserved" && l.status !== "draft" && status("reserved", s.markReserved)}
                         {l.status !== "sold" && l.status !== "draft" && status("sold", s.markSold)}
                         {l.status !== "draft" && status("draft", s.hide)}
                         <form action={deleteListing}>
                           <input type="hidden" name="id" value={l.id} />
-                          <ConfirmButton message={s.deleteConfirm} className="btn-ghost !px-4 !text-sm">{s.delete}</ConfirmButton>
+                          <SubmitButton pendingText={s.saving} confirm={s.deleteConfirm} className="btn-ghost !px-4 !text-sm">{s.delete}</SubmitButton>
                         </form>
                       </div>
                     </div>
@@ -122,6 +124,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                 );
               })}
             </ul>
+            </>
           )}
         </>
       )}

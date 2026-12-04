@@ -1,4 +1,5 @@
 import SelectField from "@/components/SelectField";
+import SubmitButton from "@/components/SubmitButton";
 import ImagePicker from "@/components/ImagePicker";
 import { getShopContext } from "@/lib/shopSession";
 import { t } from "@/lib/strings";
@@ -70,7 +71,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Search
           </fieldset>
         ))}
 
-        <button type="submit" className="btn mt-2">{shop ? s.saveShop : s.submitShop}</button>
+        <SubmitButton pendingText={s.saving} className="btn mt-2">{shop ? s.saveShop : s.submitShop}</SubmitButton>
       </form>
     </div>
   );

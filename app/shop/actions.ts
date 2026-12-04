@@ -243,9 +243,14 @@ export async function setListingStatus(formData: FormData) {
   const status = String(formData.get("status") ?? "");
   if (!UUID_RE.test(id) || !["draft", "active", "reserved", "sold"].includes(status)) redirect("/shop");
 
-  if (status !== "draft") {
-    const { count } = await supabase.from("listing_images").select("*", { count: "exact", head: true }).eq("listing_id", id);
-    if (!count) done("/shop", "err", "no_photo");
+  // A photo is needed only to take a HIDDEN draft live. Reserved, sold and "make available"
+  // on a phone that is already live need no check.
+  if (status === "active") {
+    const { data: cur } = await supabase.from("listings").select("status").eq("id", id).eq("shop_id", shop.id).maybeSingle();
+    if (cur?.status === "draft") {
+      const { count } = await supabase.from("listing_images").select("*", { count: "exact", head: true }).eq("listing_id", id);
+      if (!count) done("/shop", "err", "no_photo");
+    }
   }
   const now = new Date().toISOString();
   const { error } = await supabase

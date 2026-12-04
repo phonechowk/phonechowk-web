@@ -1,5 +1,6 @@
 import ImagePicker from "@/components/ImagePicker";
 import SelectField from "@/components/SelectField";
+import SubmitButton from "@/components/SubmitButton";
 import { fmt, t } from "@/lib/strings";
 
 export type FormListing = {
@@ -116,11 +117,11 @@ export default function ListingForm({
 
       <div className="flex flex-wrap gap-3">
         {listing && listing.status !== "draft" ? (
-          <button type="submit" name="intent" value="save" className="btn">{s.saveChanges}</button>
+          <SubmitButton name="intent" value="save" pendingText={s.saving}>{s.saveChanges}</SubmitButton>
         ) : (
           <>
-            <button type="submit" name="intent" value="publish" className="btn">{s.publish}</button>
-            <button type="submit" name="intent" value="save" className="btn-ghost">{s.saveDraft}</button>
+            <SubmitButton name="intent" value="publish" pendingText={s.saving}>{s.publish}</SubmitButton>
+            <SubmitButton name="intent" value="save" pendingText={s.saving} className="btn-ghost">{s.saveDraft}</SubmitButton>
           </>
         )}
       </div>

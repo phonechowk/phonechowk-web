@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UUID_RE, safeUrl, waLink } from "@/lib/format";
 import { createSessionClient } from "@/lib/session";
+import SubmitButton from "@/components/SubmitButton";
 import { reviewShop } from "../actions";
 
 type Params = Promise<{ id: string }>;
@@ -37,7 +38,7 @@ export default async function AdminShop({ params, searchParams }: { params: Para
   const contact = shop.whatsapp ?? shop.phone;
 
   const btn = (decision: string, label: string, primary = false) => (
-    <button type="submit" name="decision" value={decision} className={primary ? "btn" : "btn-ghost"}>{label}</button>
+    <SubmitButton name="decision" value={decision} pendingText="Saving..." className={primary ? "btn" : "btn-ghost"}>{label}</SubmitButton>
   );
 
   return (
