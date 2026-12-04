@@ -1,3 +1,4 @@
+import SelectField from "@/components/SelectField";
 import { createSessionClient } from "@/lib/session";
 import { addBrand, addCity, addModel, removeModel, setCityActive } from "./actions";
 
@@ -102,14 +103,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
           <>
             <p className="mb-3 mt-1 text-sm text-muted">Shops will pick a model from this list when they add a phone.</p>
             <form action={addModel} className="mb-4 grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
-              <div>
-                <label className="label" htmlFor="model-brand">Brand</label>
-                <select id="model-brand" name="brand_id" required className="field">
-                  {(brands.data ?? []).map((b) => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
-                </select>
-              </div>
+              <SelectField
+                name="brand_id"
+                label="Brand"
+                options={(brands.data ?? []).map((b) => ({ value: String(b.id), label: b.name }))}
+              />
               <div>
                 <label className="label" htmlFor="model-name">Model name</label>
                 <input id="model-name" name="name" required minLength={2} maxLength={40} className="field" placeholder="Galaxy A34" />

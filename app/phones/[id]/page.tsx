@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Badge from "@/components/Badge";
 import ContactButtons from "@/components/ContactButtons";
+import Gallery from "@/components/Gallery";
 import PhoneArt from "@/components/PhoneArt";
 import { UUID_RE, formatPkr, safeUrl, telLink, waLink } from "@/lib/format";
 import { getListing, hasSupabase } from "@/lib/listings";
@@ -61,19 +62,7 @@ export default async function ListingPage({ params }: { params: Params }) {
       <div className="grid gap-8 md:grid-cols-2">
         <div>
           {l.images.length > 0 ? (
-            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
-              {l.images.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={src}
-                  src={src}
-                  alt={`${name}, photo ${i + 1}`}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  className="aspect-[4/3] w-[90%] shrink-0 snap-center rounded-2xl border border-line object-cover"
-                />
-              ))}
-            </div>
+            <Gallery images={l.images} name={name} />
           ) : (
             <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-line">
               <PhoneArt label={t.listing.noPhoto} />

@@ -97,6 +97,16 @@ export const en = {
     reservedNote: "This phone is reserved for a buyer. You can still ask the shop if it becomes available.",
     waMessage: "Hi, I saw the {phone} for {price} on PhoneChowk. Is it still available?",
     noPhoto: "No photo yet",
+    gallery: {
+      open: "Open photo {n} full screen",
+      photoOf: "Photo {n} of {total}",
+      close: "Close photo viewer",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      prev: "Previous photo",
+      next: "Next photo",
+      hint: "Double-tap or pinch to zoom",
+    },
     checklistTitle: "Before you pay",
     checklist: [
       "Test the phone yourself: screen, camera, speaker, charging and network.",

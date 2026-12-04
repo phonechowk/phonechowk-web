@@ -59,15 +59,15 @@ export default function Dropdown({
         </span>
       </summary>
 
+      {/* Dim background behind the bottom sheet (phones only). It must sit BEHIND the sheet (z-30 vs z-40). */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-30 bg-black/50 sm:hidden"
+        onClick={() => {
+          if (ref.current) ref.current.open = false;
+        }}
+      />
       <div className="fixed inset-x-0 bottom-0 z-40 max-sm:rounded-t-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-72 sm:rounded-2xl">
-        {/* Dim background behind the bottom sheet (phones only) */}
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 -z-10 bg-black/50 sm:hidden"
-          onClick={() => {
-            if (ref.current) ref.current.open = false;
-          }}
-        />
         <p className="m-0 border-b border-line px-4 py-3 text-sm font-bold sm:hidden">{label}</p>
         <div className="max-h-[60vh] overflow-y-auto py-1">{children}</div>
       </div>
