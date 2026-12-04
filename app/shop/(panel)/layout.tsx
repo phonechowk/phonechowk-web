@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createSessionClient } from "@/lib/session";
+import { hasSupabase } from "@/lib/supabase";
+import { t } from "@/lib/strings";
+import { shopSignOut } from "../actions";
+
+export const metadata: Metadata = { title: "My shop", robots: { index: false, follow: false } };
+
+export default async function ShopPanelLayout({ children }: { children: React.ReactNode }) {
+  if (!hasSupabase) redirect("/shop/login");
+  const supabase = await createSessionClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/shop/login");
+
+  return (
+    <div className="mx-auto max-w-[60rem] px-5 py-6">
+      <nav aria-label="Shop" className="no-scrollbar -mx-5 mb-6 flex items-center gap-2 overflow-x-auto border-b border-line px-5 pb-4 sm:mx-0 sm:px-0">
+        <Link href="/shop" className="btn-ghost shrink-0">{t.shop.navDashboard}</Link>
+        <Link href="/shop/phones/new" className="btn-ghost shrink-0">{t.shop.navAdd}</Link>
+        <Link href="/shop/setup" className="btn-ghost shrink-0">{t.shop.navProfile}</Link>
+        <form action={shopSignOut} className="ml-auto shrink-0">
+          <button type="submit" className="btn-ghost">{t.shop.logOut}</button>
+        </form>
+      </nav>
+      {children}
+    </div>
+  );
+}

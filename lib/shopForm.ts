@@ -1,0 +1,143 @@
+// Server-side checks for the shop forms. Pure functions (no database), so they are easy to test.
+// The browser also checks, but never trust the browser: these run on the server.
+
+import { safeUrl } from "@/lib/format";
+
+export const MAX_PHOTOS = 5;
+export const MAX_LISTING_PHOTO_BYTES = 700_000; // each photo is made small in the browser first
+export const MAX_KYC_PHOTO_BYTES = 1_000_000;
+
+const PK_MOBILE = /^03[0-9]{9}$/;
+const PTA = ["pta_approved", "non_pta", "unknown"] as const;
+
+function text(v: FormDataEntryValue | null, max: number): string {
+  return String(v ?? "").trim().replace(/\s+/g, " ").slice(0, max);
+}
+function multiline(v: FormDataEntryValue | null, max: number): string {
+  return String(v ?? "").trim().slice(0, max);
+}
+function intIn(v: FormDataEntryValue | null, min: number, max: number): number | null {
+  const s = String(v ?? "").trim();
+  if (!/^\d{1,9}$/.test(s)) return null;
+  const n = Number(s);
+  return n >= min && n <= max ? n : null;
+}
+// Accepts "0300 1234567" or "0300-1234567" and returns 03001234567.
+export function cleanMobile(v: FormDataEntryValue | null): string {
+  return String(v ?? "").replace(/[\s-]/g, "");
+}
+
+export type ShopInput = {
+  name: string;
+  phone: string;
+  whatsapp: string | null;
+  cityId: number;
+  area: string;
+  address: string | null;
+  mapsUrl: string | null;
+};
+
+export function parseShopForm(fd: FormData): ShopInput | null {
+  const name = text(fd.get("name"), 60);
+  const phone = cleanMobile(fd.get("phone"));
+  const waRaw = cleanMobile(fd.get("whatsapp"));
+  const cityId = intIn(fd.get("city_id"), 1, 32767);
+  const area = text(fd.get("area"), 60);
+  const address = text(fd.get("address"), 200);
+  const mapsRaw = text(fd.get("maps_url"), 300);
+  if (name.length < 2 || area.length < 2 || cityId === null || !PK_MOBILE.test(phone)) return null;
+  if (waRaw && !PK_MOBILE.test(waRaw)) return null;
+  if (mapsRaw && !safeUrl(mapsRaw)) return null;
+  return {
+    name,
+    phone,
+    whatsapp: waRaw || null,
+    cityId,
+    area,
+    address: address || null,
+    mapsUrl: mapsRaw ? safeUrl(mapsRaw) : null,
+  };
+}
+
+export type ListingInput = {
+  brandId: number;
+  model: string;
+  storageGb: number | null;
+  ramGb: number | null;
+  color: string | null;
+  condition: number;
+  battery: number | null;
+  pta: (typeof PTA)[number];
+  pricePkr: number;
+  accessories: string | null;
+  warranty: string | null;
+  description: string | null;
+  imei: string | null;
+};
+
+export function parseListingForm(fd: FormData): ListingInput | null {
+  const brandId = intIn(fd.get("brand_id"), 1, 32767);
+  const model = text(fd.get("model"), 60);
+  const condition = intIn(fd.get("condition"), 1, 10);
+  const pricePkr = intIn(fd.get("price"), 1, 100_000_000);
+  const pta = String(fd.get("pta") ?? "unknown") as (typeof PTA)[number];
+  if (brandId === null || model.length < 2 || condition === null || pricePkr === null) return null;
+  if (!PTA.includes(pta)) return null;
+
+  const storageRaw = String(fd.get("storage") ?? "");
+  const ramRaw = String(fd.get("ram") ?? "");
+  const batteryRaw = String(fd.get("battery") ?? "").trim();
+  const imeiRaw = String(fd.get("imei") ?? "").replace(/\s/g, "");
+  const storageGb = storageRaw ? intIn(storageRaw, 1, 4096) : null;
+  const ramGb = ramRaw ? intIn(ramRaw, 1, 64) : null;
+  const battery = batteryRaw ? intIn(batteryRaw, 1, 100) : null;
+  if (storageRaw && storageGb === null) return null;
+  if (ramRaw && ramGb === null) return null;
+  if (batteryRaw && battery === null) return null;
+  if (imeiRaw && !/^[0-9]{15}$/.test(imeiRaw)) return null;
+
+  return {
+    brandId,
+    model,
+    storageGb,
+    ramGb,
+    color: text(fd.get("color"), 30) || null,
+    condition,
+    battery,
+    pta,
+    pricePkr,
+    accessories: text(fd.get("accessories"), 150) || null,
+    warranty: text(fd.get("warranty"), 100) || null,
+    description: multiline(fd.get("description"), 1000) || null,
+    imei: imeiRaw || null,
+  };
+}
+
+// Look at the first bytes of a file to see what it really is (the file name can lie).
+export function detectImage(bytes: Uint8Array): { ext: "jpg" | "png" | "webp"; type: string } | null {
+  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
+  if (bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { ext: "png", type: "image/png" };
+  if (
+    bytes.length > 12 &&
+    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
+  )
+    return { ext: "webp", type: "image/webp" };
+  return null;
+}
+
+export type CheckedImage = { bytes: Uint8Array; ext: string; type: string };
+
+// Reads the uploaded files of one form field and checks type and size. Returns null if any file is bad.
+export async function readImages(fd: FormData, field: string, maxBytes: number): Promise<CheckedImage[] | null> {
+  const out: CheckedImage[] = [];
+  for (const v of fd.getAll(field)) {
+    if (typeof v === "string" || v.size === 0) continue; // empty file box
+    if (v.size > maxBytes) return null;
+    const bytes = new Uint8Array(await v.arrayBuffer());
+    const kind = detectImage(bytes);
+    if (!kind) return null;
+    out.push({ bytes, ext: kind.ext, type: kind.type });
+  }
+  return out;
+}

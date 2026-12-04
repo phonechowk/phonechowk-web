@@ -38,12 +38,17 @@ export default async function AdminHome() {
 
       <h2 className="mb-2 mt-8 text-xl font-bold">Manage</h2>
       <p className="m-0">
+        <Link href="/admin/shops" className="font-semibold text-link underline">
+          Shops: approve and check documents
+        </Link>
+      </p>
+      <p className="mt-3">
         <Link href="/admin/catalog" className="font-semibold text-link underline">
           Catalog: cities, brands and models
         </Link>
       </p>
       <p className="mt-3 text-sm text-muted">
-        Coming next: approving shops and checking KYC, removing listings, and handling reports.
+        Coming next: removing listings and handling reports.
       </p>
     </div>
   );

@@ -2,6 +2,10 @@
 const nextConfig = {
   poweredByHeader: false,
 
+  // Shop photos are made small in the browser first, so a few MB is plenty.
+  // (Vercel itself allows at most 4.5 MB per request.)
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
+
   // The landing page and legal pages are plain HTML files in /public.
   // These rewrites keep their clean URLs (/, /terms, /privacy) working.
   async rewrites() {

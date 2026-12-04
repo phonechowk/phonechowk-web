@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Runs only on /admin pages. It keeps the admin's login fresh (refreshes the session cookie),
+// Runs only on /admin and /shop pages. It keeps the login fresh (refreshes the session cookie),
 // otherwise the admin would be logged out every hour.
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -27,4 +27,4 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/shop/:path*"] };
