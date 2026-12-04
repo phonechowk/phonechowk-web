@@ -25,13 +25,25 @@ export default function SubmitButton({
   return (
     <button
       type="submit"
-      name={name}
-      value={value}
       aria-disabled={pending}
       className={`${className} ${pending && !mine ? "opacity-50" : ""} ${mine ? "cursor-wait" : ""}`}
       onClick={(e) => {
         if (pending) return e.preventDefault();
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
+        if (confirm && !window.confirm(confirm)) return e.preventDefault();
+        // Remember WHICH button was tapped. (The browser's own button name/value is not passed on
+        // reliably to server actions, so we copy it into a hidden field of the form.)
+        const form = e.currentTarget.form;
+        if (form && name) {
+          let h = form.querySelector<HTMLInputElement>(`input[data-submit-field="${name}"]`);
+          if (!h) {
+            h = document.createElement("input");
+            h.type = "hidden";
+            h.name = name;
+            h.dataset.submitField = name;
+            form.appendChild(h);
+          }
+          h.value = value ?? "";
+        }
       }}
     >
       {mine ? (
