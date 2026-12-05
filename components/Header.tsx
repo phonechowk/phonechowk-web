@@ -1,7 +1,11 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { t } from "@/lib/strings";
 
-export default function Header() {
+export default async function Header() {
+  // A Supabase login cookie means this device is signed in. (The page itself still checks the login for real.)
+  const jar = await cookies();
+  const signedIn = jar.getAll().some((c) => /^sb-.+-auth-token/.test(c.name));
   return (
     <header className="border-b border-line">
       <div className="mx-auto flex max-w-[60rem] flex-wrap items-center justify-between gap-3 px-5 py-4">
@@ -17,8 +21,8 @@ export default function Header() {
           <Link href="/phones" className="btn-ghost !px-4">
             {t.nav.browse}
           </Link>
-          <Link href="/shop/login" className="btn-ghost !px-4 max-sm:!border-brand max-sm:!bg-brand max-sm:!text-[#14181f] sm:!px-4">
-            {t.nav.shopLogin}
+          <Link href={signedIn ? "/shop" : "/shop/login"} className="btn-ghost !px-4 max-sm:!border-brand max-sm:!bg-brand max-sm:!text-[#14181f] sm:!px-4">
+            {signedIn ? t.nav.myShop : t.nav.shopLogin}
           </Link>
           <a href="/#join" className="btn hidden sm:inline-flex !px-4">
             {t.nav.join}

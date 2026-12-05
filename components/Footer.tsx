@@ -1,6 +1,9 @@
+import { cookies } from "next/headers";
 import { t } from "@/lib/strings";
 
-export default function Footer() {
+export default async function Footer() {
+  const jar = await cookies();
+  const signedIn = jar.getAll().some((c) => /^sb-.+-auth-token/.test(c.name));
   return (
     <footer className="border-t border-line py-7 text-sm text-muted">
       <div className="mx-auto max-w-[60rem] px-5">
@@ -9,7 +12,7 @@ export default function Footer() {
           <a className="text-ink underline" href="/">{t.footer.home}</a> &middot;{" "}
           <a className="text-ink underline" href="/terms">{t.footer.terms}</a> &middot;{" "}
           <a className="text-ink underline" href="/privacy">{t.footer.privacy}</a> &middot;{" "}
-          <a className="text-ink underline" href="/shop/login">{t.nav.shopLogin}</a>
+          <a className="text-ink underline" href={signedIn ? "/shop" : "/shop/login"}>{signedIn ? t.nav.myShop : t.nav.shopLogin}</a>
         </p>
         <p className="my-1.5">&copy; {new Date().getFullYear()} {t.footer.copyright}</p>
       </div>

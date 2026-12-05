@@ -3,6 +3,8 @@ import Form from "@/components/Form";
 import LoginFields from "@/components/LoginFields";
 import SubmitButton from "@/components/SubmitButton";
 import { shopSignIn } from "../actions";
+import { redirect } from "next/navigation";
+import { createSessionClient } from "@/lib/session";
 import { hasSupabase } from "@/lib/supabase";
 import { t } from "@/lib/strings";
 
@@ -12,6 +14,12 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function ShopLogin({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
+  // Already signed in on this device? Go straight to the shop.
+  if (hasSupabase) {
+    const supabase = await createSessionClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) redirect("/shop");
+  }
   const s = t.shop;
   return (
     <div className="mx-auto max-w-sm px-5 py-12">

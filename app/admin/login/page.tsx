@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { createSessionClient } from "@/lib/session";
 import Form from "@/components/Form";
 import LoginFields from "@/components/LoginFields";
 import SubmitButton from "@/components/SubmitButton";
@@ -15,6 +17,11 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
+  if (hasSupabase) {
+    const supabase = await createSessionClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) redirect("/admin");
+  }
   const error = sp.error;
 
   return (

@@ -13,6 +13,7 @@ export const en = {
     browse: "Browse phones",
     join: "Join as a shop",
     shopLogin: "Shop login",
+    myShop: "My shop",
   },
   browse: {
     heading: "Used phones in Thatta",
@@ -126,7 +127,7 @@ export const en = {
     hidePassword: "Hide password",
     keepSignedIn: "Keep me signed in on this device",
     forgot: "Forgot your password? Ask us on WhatsApp",
-    forgotMessage: "Hi PhoneChowk, I forgot my shop password. Please reset it. My shop name: ... My login email: ...",
+    forgotMessage: "Hi PhoneChowk, I forgot my shop password. Please reset it.\n\nShop name: \nLogin email: {email}",
     emailMissing: "Please enter your email address.",
     passwordMissing: "Please enter your password.",
     areaName: "Shop area",

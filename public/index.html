@@ -175,6 +175,16 @@ footer a,.note a{color:var(--text)}
   </div>
 </footer>
 
+<script>
+// Signed in on this device? Then "Shop login" becomes "My shop". (This page is static, so we look for the login cookie.)
+(function () {
+  if (!/(^|;\s*)sb-[^=;]*-auth-token/.test(document.cookie)) return;
+  document.querySelectorAll('a[href="/shop/login"]').forEach(function (a) {
+    a.setAttribute("href", "/shop");
+    a.textContent = "My shop";
+  });
+})();
+</script>
 <script src="/config.js"></script>
 <script>
   var WHATSAPP_NUMBER = (window.PHONECHOWK && window.PHONECHOWK.whatsapp) || "";

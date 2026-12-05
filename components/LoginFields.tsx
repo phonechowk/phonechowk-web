@@ -1,11 +1,10 @@
 import PasswordField from "@/components/PasswordField";
-import { SUPPORT_WHATSAPP } from "@/lib/site";
+import ForgotLink from "@/components/ForgotLink";
 import { t } from "@/lib/strings";
 
 // The fields shared by the shop login and the admin login.
 export default function LoginFields({ showForgot = false }: { showForgot?: boolean }) {
   const s = t.shop;
-  const forgotHref = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(s.forgotMessage)}`;
   return (
     <>
       <div data-field>
@@ -19,9 +18,7 @@ export default function LoginFields({ showForgot = false }: { showForgot?: boole
       </label>
       {showForgot && (
         <p className="m-0 text-sm">
-          <a href={forgotHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">
-            {s.forgot}
-          </a>
+          <ForgotLink />
         </p>
       )}
     </>
