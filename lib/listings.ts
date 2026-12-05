@@ -11,7 +11,7 @@ const SELECT = `
   id, model, storage_gb, ram_gb, color, condition_score, battery_health, pta,
   price_pkr, accessories, warranty_note, description, status, created_at,
   brands!inner(name, slug),
-  shops!inner(id, name, slug, area, phone, whatsapp, maps_url, city_id),
+  shops!inner(id, name, slug, area, phone, whatsapp, maps_url, city_id, cities!inner(is_active)),
   listing_images(path, position)
 `;
 
@@ -114,7 +114,8 @@ export async function getListings(
     return { rows: soldLast(rows), failed: false };
   }
 
-  let q = sb.from("listings").select(SELECT).in("status", PUBLIC_STATUSES);
+  // Shops in a city that is switched OFF in admin are hidden from the public list.
+  let q = sb.from("listings").select(SELECT).in("status", PUBLIC_STATUSES).eq("shops.cities.is_active", true);
   if (cityId !== undefined) q = q.eq("shops.city_id", cityId);
   // Every typed word must match the model or the brand name.
   if (f.q) {

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import CityMemory from "@/components/CityMemory";
 import FilterBar from "@/components/FilterBar";
 import ListingCard from "@/components/ListingCard";
 import { parseFilters } from "@/lib/filters";
+import { hasActiveFilters } from "@/lib/filters";
 import { getBrands, getCities, getListings, hasSupabase } from "@/lib/listings";
 import { fmt, t } from "@/lib/strings";
 
@@ -20,9 +22,8 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
   const city = cities.find((c) => c.slug === filters.city);
   const { rows, failed } = await getListings(filters, city?.id);
 
-  // "Used phones in Thatta" when there is one city or one is chosen, otherwise "Used phones".
-  const cityName = city?.name ?? (cities.length === 1 ? cities[0].name : null);
-  const heading = cityName ? fmt(t.browse.headingIn, { city: cityName }) : t.browse.headingAll;
+  // "Used phones in Makli" once a city is chosen, otherwise just "Used phones".
+  const heading = city ? fmt(t.browse.headingIn, { city: city.name }) : t.browse.headingAll;
 
   return (
     <div className="mx-auto max-w-[60rem] px-5 py-8">
@@ -32,6 +33,7 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
         </p>
       )}
 
+      <CityMemory current={filters.city} valid={cities.map((c) => c.slug)} />
       <h1 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">{heading}</h1>
       <p className="mb-6 mt-2 max-w-xl text-muted">{t.browse.sub}</p>
 
@@ -41,9 +43,13 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
         <p role="alert" className="rounded-xl border border-line bg-surface p-4">{t.browse.loadError}</p>
       ) : rows.length === 0 ? (
         <div className="rounded-2xl border border-line bg-surface p-6 text-center">
-          <p className="m-0 text-lg font-bold">{t.browse.empty}</p>
-          <p className="mb-4 mt-1 text-muted">{t.browse.emptyHint}</p>
-          <a href="/phones" className="btn">{t.browse.reset}</a>
+          <p className="m-0 text-lg font-bold">
+            {city && !hasActiveFilters({ ...filters, city: undefined }) ? fmt(t.location.emptyCity, { city: city.name }) : t.browse.empty}
+          </p>
+          <p className="mb-4 mt-1 text-muted">
+            {city && !hasActiveFilters({ ...filters, city: undefined }) ? t.location.emptyCityHint : t.browse.emptyHint}
+          </p>
+          <a href={city ? "/phones?city=all" : "/phones"} className="btn">{city ? t.location.seeAll : t.browse.reset}</a>
         </div>
       ) : (
         <>

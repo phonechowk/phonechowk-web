@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Dropdown from "./Dropdown";
 import Option from "./Option";
+import NearMe from "./NearMe";
 import Pill from "./Pill";
+import { CITY_COORDS } from "@/lib/pk-cities";
 import {
   CONDITION_OPTIONS,
   PRICE_PRESETS,
@@ -39,7 +41,7 @@ export default function FilterBar({
   // sideways (like breadcrumbs). Tap a pill to remove that filter.
   const active: { key: string; label: string; href: string }[] = [];
   if (f.q) active.push({ key: "q", label: fmt(t.filters.searchPill, { q: f.q }), href: buildHref(f, { q: null }) });
-  if (city) active.push({ key: "city", label: city.name, href: buildHref(f, { city: null }) });
+  if (city) active.push({ key: "city", label: city.name, href: buildHref(f, { city: "all" }) });
   if (brand) active.push({ key: "brand", label: brand.name, href: buildHref(f, { brand: null }) });
   if (hasPrice) active.push({ key: "price", label: priceLabel(f.min, f.max), href: buildHref(f, { min: null, max: null }) });
   if (f.storage) active.push({ key: "storage", label: fmt(t.filters.storageOption, { n: f.storage }), href: buildHref(f, { storage: null }) });
@@ -54,8 +56,19 @@ export default function FilterBar({
     ["sort", f.sort === "newest" ? undefined : f.sort],
   ];
 
+  // "Near me" needs a known location for each city (see lib/pk-cities.ts).
+  const located = cities.flatMap((c) => (CITY_COORDS[c.slug] ? [{ slug: c.slug, name: c.name, lat: CITY_COORDS[c.slug][0], lng: CITY_COORDS[c.slug][1] }] : []));
+
   return (
     <section aria-label={t.browse.filters} className="mb-6">
+      {cities.length > 1 && (
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+          <p className="m-0 min-h-12 content-center text-sm text-muted">
+            {t.location.showing} <strong className="text-ink">{city?.name ?? t.location.allCities}</strong>
+          </p>
+          {located.length > 0 && <NearMe cities={located} />}
+        </div>
+      )}
       <form action="/phones" method="get" role="search" className="mb-3 flex gap-2">
         {keep.map(([k, v]) => v !== undefined && <input key={k} type="hidden" name={k} value={String(v)} />)}
         <label htmlFor="phone-search" className="sr-only">{t.browse.searchLabel}</label>
@@ -67,7 +80,7 @@ export default function FilterBar({
         {/* The city dropdown appears by itself once more than one city is switched on in admin */}
         {cities.length > 1 && (
           <Dropdown label={t.browse.city} shown={city?.name} active={Boolean(city)}>
-            <Option href={buildHref(f, { city: null })} selected={!city}>{t.filters.all}</Option>
+            <Option href={buildHref(f, { city: "all" })} selected={!city}>{t.filters.all}</Option>
             {cities.map((c) => (
               <Option key={c.slug} href={buildHref(f, { city: c.slug })} selected={f.city === c.slug}>{c.name}</Option>
             ))}
@@ -153,7 +166,7 @@ export default function FilterBar({
             </Pill>
           ))}
           <Link
-            href="/phones"
+            href={f.city ? `/phones?city=${f.city}` : "/phones"}
             className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-2 text-sm font-semibold text-link underline"
           >
             {t.filters.clearAll}
