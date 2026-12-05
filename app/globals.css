@@ -25,6 +25,11 @@
   }
 }
 
+/* Tap flash on phones: a soft see-through orange instead of the default blue box. */
+* {
+  -webkit-tap-highlight-color: rgba(255, 138, 61, 0.18);
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
