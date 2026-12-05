@@ -8,7 +8,7 @@ const PAGE_LIMIT = 60;
 
 // Note: IMEI is deliberately not selected anywhere. It is private (shop and admin only).
 const SELECT = `
-  id, model, storage_gb, ram_gb, color, condition_score, battery_health, pta,
+  id, model, storage_gb, ram_gb, ram_extra_gb, compare_price_pkr, color, condition_score, battery_health, pta,
   price_pkr, accessories, warranty_note, description, status, created_at,
   brands!inner(name, slug),
   shops!inner(id, name, slug, area, phone, whatsapp, maps_url, city_id, cities!inner(is_active)),
@@ -31,6 +31,8 @@ function mapRow(row: any): Listing {
     model: row.model,
     storageGb: row.storage_gb,
     ramGb: row.ram_gb,
+    ramExtraGb: row.ram_extra_gb ?? null,
+    comparePricePkr: row.compare_price_pkr ?? null,
     color: row.color,
     condition: row.condition_score,
     batteryHealth: row.battery_health,
@@ -96,11 +98,12 @@ export async function getListings(
     let rows = SEED_LISTINGS.filter(
       (l) =>
         (cityId === undefined || cityId === SEED_CITIES[0].id) &&
-        (!f.q || matchesAll(`${l.brand} ${l.model} ${l.color ?? ""}`, f.q)) &&
+        (!f.q || matchesAll(`${l.brand} ${l.model} ${l.color ?? ""} ${l.storageGb ?? ""}gb ${l.ramGb ?? ""}gb ${l.ramGb ?? ""}+${l.ramExtraGb ?? ""}`, f.q)) &&
         (!f.brand || l.brandSlug === f.brand) &&
         (f.min === undefined || l.pricePkr >= f.min) &&
         (f.max === undefined || l.pricePkr <= f.max) &&
         (!f.storage || l.storageGb === f.storage) &&
+        (!f.ram || l.ramGb === f.ram) &&
         (!f.condition || l.condition >= f.condition) &&
         (!f.pta || l.pta === f.pta),
     );
@@ -120,15 +123,25 @@ export async function getListings(
   // Every typed word must match the model or the brand name.
   if (f.q) {
     for (const w of words(f.q)) {
+      // "4+4" means 4 GB RAM plus 4 GB extended RAM.
+      const pair = w.match(/^(\d{1,2})\+(\d{1,2})$/);
+      if (pair) {
+        q = q.eq("ram_gb", Number(pair[1])).eq("ram_extra_gb", Number(pair[2]));
+        continue;
+      }
+      // "128" or "6gb" also matches storage or RAM.
+      const num = w.match(/^(\d{1,4})(?:gb)?$/);
+      const numCond = num ? `,storage_gb.eq.${num[1]},ram_gb.eq.${num[1]}` : "";
       const { data: hit } = await sb.from("brands").select("id").ilike("name", w.length >= 3 ? `%${w}%` : `${w}%`);
       const ids = (hit ?? []).map((b: { id: number }) => b.id);
-      q = q.or(ids.length ? `${dbLike("model", w)},brand_id.in.(${ids.join(",")})` : dbLike("model", w));
+      q = q.or((ids.length ? `${dbLike("model", w)},brand_id.in.(${ids.join(",")})` : dbLike("model", w)) + numCond);
     }
   }
   if (f.brand) q = q.eq("brands.slug", f.brand);
   if (f.min !== undefined) q = q.gte("price_pkr", f.min);
   if (f.max !== undefined) q = q.lte("price_pkr", f.max);
   if (f.storage) q = q.eq("storage_gb", f.storage);
+  if (f.ram) q = q.eq("ram_gb", f.ram);
   if (f.condition) q = q.gte("condition_score", f.condition);
   if (f.pta) q = q.eq("pta", f.pta);
   q =

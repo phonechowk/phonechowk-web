@@ -1,9 +1,9 @@
 // Search words typed by a visitor, shopkeeper or admin. Anything typed is untrusted:
-// only letters, numbers, spaces and "-" are kept, so it can never change a database command.
+// only letters, numbers, spaces, "-" and "+" (for 4+4) are kept, so it can never change a database command.
 export function cleanQuery(raw: string | string[] | undefined): string | undefined {
   const s = (Array.isArray(raw) ? raw[0] : raw) ?? "";
   const cleaned = s
-    .replace(/[^\p{L}\p{N}\- ]/gu, " ")
+    .replace(/[^\p{L}\p{N}+\- ]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 40);
@@ -20,7 +20,12 @@ export function words(q: string): string[] {
 export function matchesAll(text: string, q: string): boolean {
   const t = text.toLowerCase();
   const tokens = t.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return words(q).every((w) => (w.length >= 3 ? t.includes(w) : tokens.some((tok) => tok.startsWith(w))));
+  const num = (x: string) => x.replace(/gb$/, "");
+  return words(q).every((w) => {
+    // A number ("128", "6gb") must equal a number exactly: "8gb" must not match "128gb".
+    if (/^\d{1,4}(gb)?$/.test(w)) return tokens.some((tok) => /^\d+(gb)?$/.test(tok) && num(tok) === num(w));
+    return w.length >= 3 ? t.includes(w) : tokens.some((tok) => tok.startsWith(w));
+  });
 }
 
 // The same rule written for the database (used in the "or" filter of a query).

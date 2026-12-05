@@ -18,7 +18,7 @@ export default async function EditPhone({ params, searchParams }: { params: Para
 
   const { data: l } = await supabase
     .from("listings")
-    .select("id,brand_id,model,storage_gb,ram_gb,color,condition_score,battery_health,pta,price_pkr,accessories,warranty_note,description,status")
+    .select("id,brand_id,model,storage_gb,ram_gb,ram_extra_gb,compare_price_pkr,color,condition_score,battery_health,pta,price_pkr,accessories,warranty_note,description,status")
     .eq("id", id)
     .eq("shop_id", shop.id)
     .maybeSingle();

@@ -1,5 +1,6 @@
 import Form from "@/components/Form";
 import ImagePicker from "@/components/ImagePicker";
+import PriceFields from "@/components/PriceFields";
 import SelectField from "@/components/SelectField";
 import SubmitButton from "@/components/SubmitButton";
 import { fmt, t } from "@/lib/strings";
@@ -10,6 +11,8 @@ export type FormListing = {
   model: string;
   storage_gb: number | null;
   ram_gb: number | null;
+  ram_extra_gb: number | null;
+  compare_price_pkr: number | null;
   color: string | null;
   condition_score: number;
   battery_health: number | null;
@@ -30,15 +33,18 @@ export default function ListingForm({
   action,
   brands,
   listing,
+  prefill,
   images = [],
 }: {
   action: (fd: FormData) => void | Promise<void>;
   brands: { id: number; name: string }[];
-  listing?: FormListing;
+  listing?: FormListing; // editing this phone
+  prefill?: FormListing; // new phone that starts as a copy of this one (no photos, no IMEI)
   images?: { id: string; url: string }[];
 }) {
   const s = t.shop;
   const notSet = { value: "", label: s.notSet };
+  const src = listing ?? prefill; // where the starting values come from
   return (
     <Form action={action} className="grid gap-5">
       {listing && <input type="hidden" name="id" value={listing.id} />}
@@ -48,61 +54,64 @@ export default function ListingForm({
           name="brand_id"
           label={s.brand}
           options={brands.map((b) => ({ value: String(b.id), label: b.name }))}
-          defaultValue={listing ? String(listing.brand_id) : undefined}
+          defaultValue={src ? String(src.brand_id) : undefined}
         />
         <div>
           <label className="label" htmlFor="model">{s.model}</label>
-          <input id="model" name="model" required minLength={2} maxLength={60} data-error={s.errors.ph_model} placeholder={s.modelHint} defaultValue={listing?.model} className="field" />
+          <input id="model" name="model" required minLength={2} maxLength={60} data-error={s.errors.ph_model} placeholder={s.modelHint} defaultValue={src?.model} className="field" />
         </div>
         <SelectField
           name="storage"
           label={s.storage}
           options={[notSet, ...STORAGE.map((n) => ({ value: String(n), label: fmt(t.filters.storageOption, { n }) }))]}
-          defaultValue={listing?.storage_gb ? String(listing.storage_gb) : ""}
+          defaultValue={src?.storage_gb ? String(src.storage_gb) : ""}
         />
         <SelectField
           name="ram"
           label={s.ram}
           options={[notSet, ...RAM.map((n) => ({ value: String(n), label: fmt(t.filters.storageOption, { n }) }))]}
-          defaultValue={listing?.ram_gb ? String(listing.ram_gb) : ""}
+          defaultValue={src?.ram_gb ? String(src.ram_gb) : ""}
+        />
+        <SelectField
+          name="ram_extra"
+          label={s.ramExtra}
+          options={[notSet, ...[1, 2, 3, 4, 6, 8, 12, 16].map((n) => ({ value: String(n), label: fmt(t.filters.storageOption, { n }) }))]}
+          defaultValue={src?.ram_extra_gb ? String(src.ram_extra_gb) : ""}
         />
         <div>
           <label className="label" htmlFor="color">{s.colour}</label>
-          <input id="color" name="color" maxLength={30} defaultValue={listing?.color ?? ""} className="field" />
+          <input id="color" name="color" maxLength={30} defaultValue={src?.color ?? ""} className="field" />
         </div>
         <SelectField
           name="condition"
           label={s.condition}
           options={[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: fmt(s.conditionOption, { n }) }))}
-          defaultValue={String(listing?.condition_score ?? 8)}
+          defaultValue={String(src?.condition_score ?? 8)}
         />
         <div>
           <label className="label" htmlFor="battery">{s.battery}</label>
-          <input id="battery" name="battery" type="number" inputMode="numeric" min={1} max={100} data-error={s.errors.ph_battery} defaultValue={listing?.battery_health ?? ""} className="field" />
+          <input id="battery" name="battery" type="number" inputMode="numeric" min={1} max={100} data-error={s.errors.ph_battery} defaultValue={src?.battery_health ?? ""} className="field" />
         </div>
         <SelectField
           name="pta"
           label={s.pta}
           options={(["pta_approved", "non_pta", "unknown"] as const).map((k) => ({ value: k, label: t.pta[k] }))}
-          defaultValue={listing?.pta ?? "unknown"}
+          defaultValue={src?.pta ?? "unknown"}
         />
-        <div>
-          <label className="label" htmlFor="price">{s.price}</label>
-          <input id="price" name="price" type="number" inputMode="numeric" required min={1} max={100000000} data-error={s.errors.ph_price} defaultValue={listing?.price_pkr} className="field" />
-        </div>
+        <PriceFields price={src?.price_pkr} compare={src?.compare_price_pkr} />
         <div>
           <label className="label" htmlFor="accessories">{s.accessories}</label>
-          <input id="accessories" name="accessories" maxLength={150} placeholder={s.accessoriesHint} defaultValue={listing?.accessories ?? ""} className="field" />
+          <input id="accessories" name="accessories" maxLength={150} placeholder={s.accessoriesHint} defaultValue={src?.accessories ?? ""} className="field" />
         </div>
         <div>
           <label className="label" htmlFor="warranty">{s.warranty}</label>
-          <input id="warranty" name="warranty" maxLength={100} defaultValue={listing?.warranty_note ?? ""} className="field" />
+          <input id="warranty" name="warranty" maxLength={100} defaultValue={src?.warranty_note ?? ""} className="field" />
         </div>
       </div>
 
       <div>
         <label className="label" htmlFor="description">{s.description}</label>
-        <textarea id="description" name="description" rows={4} maxLength={1000} defaultValue={listing?.description ?? ""} className="field" />
+        <textarea id="description" name="description" rows={4} maxLength={1000} defaultValue={src?.description ?? ""} className="field" />
       </div>
       <div>
         <label className="label" htmlFor="imei">{s.imei}</label>

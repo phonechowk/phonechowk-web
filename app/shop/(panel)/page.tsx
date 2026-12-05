@@ -3,7 +3,7 @@ import Badge from "@/components/Badge";
 import FormNotice from "@/components/FormNotice";
 import DeletePhone from "@/components/DeletePhone";
 import SubmitButton from "@/components/SubmitButton";
-import { formatPkr } from "@/lib/format";
+import { discount, formatPkr, ramText } from "@/lib/format";
 import { cleanQuery, matchesAll } from "@/lib/search";
 import { getShopContext } from "@/lib/shopSession";
 import { listingImageUrl } from "@/lib/supabase";
@@ -17,6 +17,9 @@ type Row = {
   model: string;
   storage_gb: number | null;
   price_pkr: number;
+  compare_price_pkr: number | null;
+  ram_gb: number | null;
+  ram_extra_gb: number | null;
   status: "draft" | "active" | "reserved" | "sold" | "removed";
   brands: { name: string } | null;
   listing_images: { path: string; position: number }[];
@@ -61,7 +64,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
   if (shop.status === "approved") {
     const { data } = await supabase
       .from("listings")
-      .select("id,model,storage_gb,price_pkr,status,brands(name),listing_images(path,position)")
+      .select("id,model,storage_gb,ram_gb,ram_extra_gb,price_pkr,compare_price_pkr,status,brands(name),listing_images(path,position)")
       .eq("shop_id", shop.id)
       .neq("status", "removed")
       .order("created_at", { ascending: false });
@@ -156,8 +159,12 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                     <div className="min-w-0 flex-1">
                       <p className="m-0 truncate font-bold">{name}</p>
                       <p className="m-0 text-sm text-muted">
-                        {l.storage_gb ? fmt(t.filters.storageOption, { n: l.storage_gb }) + " · " : ""}
+                        {[l.ram_gb ? ramText(l.ram_gb, l.ram_extra_gb) + " RAM" : "", l.storage_gb ? fmt(t.filters.storageOption, { n: l.storage_gb }) : ""].filter(Boolean).join(" · ")}
+                        {l.ram_gb || l.storage_gb ? " · " : ""}
                         {formatPkr(l.price_pkr)}
+                        {discount(l.price_pkr, l.compare_price_pkr) && (
+                          <> <s>{formatPkr(l.compare_price_pkr as number)}</s> ({discount(l.price_pkr, l.compare_price_pkr)?.percent}% off)</>
+                        )}
                       </p>
                       <div className="mt-1">
                         <Badge tone={l.status === "active" ? "brand" : "dark"}>
@@ -166,6 +173,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <Link href={`/shop/phones/${l.id}`} className="btn-ghost !px-4 !text-sm">{s.editPhone}</Link>
+                        <Link href={`/shop/phones/new?from=${l.id}`} className="btn-ghost !px-4 !text-sm">{s.duplicate}</Link>
                         {l.status !== "active" && status("active", l.status === "draft" ? s.publishNow : s.markAvailable, false)}
                         {l.status !== "reserved" && l.status !== "draft" && status("reserved", s.markReserved)}
                         {l.status !== "sold" && l.status !== "draft" && status("sold", s.markSold)}

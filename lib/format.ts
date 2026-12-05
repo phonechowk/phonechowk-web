@@ -3,6 +3,19 @@ export function formatPkr(n: number): string {
   return "Rs " + n.toLocaleString("en-US");
 }
 
+// RAM as buyers say it: "4 GB" or "4+4 GB" (real RAM plus extended RAM).
+export function ramText(ram: number | null, extra: number | null): string {
+  if (!ram) return "";
+  return extra ? `${ram}+${extra} GB` : `${ram} GB`;
+}
+
+// Discount maths in ONE place, so every page shows the same numbers.
+export function discount(price: number, compare: number | null): { percent: number; saves: number } | null {
+  if (!compare || compare <= price) return null;
+  const saves = compare - price;
+  return { percent: Math.round((saves / compare) * 100), saves };
+}
+
 // Mobile numbers are stored as 03XXXXXXXXX. WhatsApp wants 92XXXXXXXXXX.
 export function toIntl(number: string): string {
   const d = number.replace(/\D/g, "");

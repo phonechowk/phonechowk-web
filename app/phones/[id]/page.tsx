@@ -7,7 +7,7 @@ import Gallery from "@/components/Gallery";
 import ShareButton from "@/components/ShareButton";
 import { getOrigin } from "@/lib/origin";
 import PhoneArt from "@/components/PhoneArt";
-import { UUID_RE, formatPkr, safeUrl, telLink, waLink } from "@/lib/format";
+import { UUID_RE, discount, formatPkr, ramText, safeUrl, telLink, waLink } from "@/lib/format";
 import { getListing, hasSupabase } from "@/lib/listings";
 import { fmt, t } from "@/lib/strings";
 
@@ -40,9 +40,11 @@ export default async function ListingPage({ params }: { params: Params }) {
   const waHref = waLink(contactNumber, fmt(t.listing.waMessage, { phone: phoneText, price: formatPkr(l.pricePkr), link: pageUrl }));
   const mapHref = safeUrl(l.shop.mapsUrl);
 
+  const off = discount(l.pricePkr, l.comparePricePkr);
+
   const rows: [string, string][] = [
     [t.listing.storage, l.storageGb ? fmt(t.filters.storageOption, { n: l.storageGb }) : ""],
-    [t.listing.ramLabel, l.ramGb ? fmt(t.filters.storageOption, { n: l.ramGb }) : ""],
+    [t.listing.ramLabel, l.ramGb ? (l.ramExtraGb ? fmt(t.listing.ramExtended, { a: l.ramGb, b: l.ramExtraGb }) : ramText(l.ramGb, null)) : ""],
     [t.listing.colour, l.color ?? ""],
     [t.listing.condition, fmt(t.listing.conditionValue, { n: l.condition })],
     [t.listing.battery, l.batteryHealth ? fmt(t.listing.batteryValue, { n: l.batteryHealth }) : ""],
@@ -80,8 +82,28 @@ export default async function ListingPage({ params }: { params: Params }) {
             <Badge tone="brand">{fmt(t.listing.conditionValue, { n: l.condition })}</Badge>
             <Badge>{t.pta[l.pta]}</Badge>
           </div>
-          <h1 className="m-0 text-3xl font-extrabold leading-tight tracking-tight">{name}</h1>
-          <p className="mb-4 mt-2 text-3xl font-extrabold">{formatPkr(l.pricePkr)}</p>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="m-0 text-3xl font-extrabold leading-tight tracking-tight">{name}</h1>
+            <ShareButton
+              url={pageUrl}
+              title={name}
+              text={fmt(t.listing.shareText, { phone: phoneText, price: formatPkr(l.pricePkr) })}
+              label={t.listing.share}
+              copiedLabel={t.listing.shareCopied}
+            />
+          </div>
+          <p className="mb-1 mt-2 flex flex-wrap items-baseline gap-x-3 text-3xl font-extrabold">
+            {formatPkr(l.pricePkr)}
+            {off && <s className="text-lg font-normal text-muted">{formatPkr(l.comparePricePkr as number)}</s>}
+          </p>
+          {off ? (
+            <p className="mb-4 mt-1 flex flex-wrap items-center gap-2">
+              <Badge tone="dark">{fmt(t.listing.discountOff, { n: off.percent })}</Badge>
+              <span className="text-sm font-semibold">{fmt(t.listing.youSave, { amount: formatPkr(off.saves) })}</span>
+            </p>
+          ) : (
+            <div className="mb-3" />
+          )}
 
           <p className="mb-4 text-sm text-muted">
             {t.listing.soldShop}{" "}
@@ -106,16 +128,6 @@ export default async function ListingPage({ params }: { params: Params }) {
               />
             </>
           )}
-
-          <div className="mt-3">
-            <ShareButton
-              url={pageUrl}
-              title={name}
-              text={fmt(t.listing.shareText, { phone: phoneText, price: formatPkr(l.pricePkr) })}
-              label={t.listing.share}
-              copiedLabel={t.listing.shareCopied}
-            />
-          </div>
 
           {mapHref && (
             <p className="mt-3">

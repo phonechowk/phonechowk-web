@@ -53,16 +53,19 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
             type="button"
             onClick={() => setViewer(i)}
             aria-label={fmt(g.open, { n: i + 1 })}
-            className="aspect-[4/3] w-[90%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-soft sm:w-full"
+            className="relative aspect-square w-[92%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-soft sm:w-full"
           >
             {/* Plain <img> + lazy loading keeps the page light on slow mobile data */}
+            {/* A soft blurred copy fills the empty space, so the whole phone shows with no harsh bars */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-2xl" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={src}
               alt={`${name}, ${fmt(g.photoOf, { n: i + 1, total: images.length })}`}
               loading={i === 0 ? "eager" : "lazy"}
               decoding="async"
-              className="h-full w-full object-contain"
+              className="relative h-full w-full object-contain"
             />
           </button>
         ))}

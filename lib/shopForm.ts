@@ -65,11 +65,13 @@ export type ListingInput = {
   model: string;
   storageGb: number | null;
   ramGb: number | null;
+  ramExtraGb: number | null;
   color: string | null;
   condition: number;
   battery: number | null;
   pta: (typeof PTA)[number];
   pricePkr: number;
+  comparePkr: number | null;
   accessories: string | null;
   warranty: string | null;
   description: string | null;
@@ -95,9 +97,16 @@ export function parseListingForm(fd: FormData): Parsed<ListingInput> {
   const imeiRaw = String(fd.get("imei") ?? "").replace(/\s/g, "");
   const storageGb = storageRaw ? intIn(storageRaw, 1, 4096) : null;
   const ramGb = ramRaw ? intIn(ramRaw, 1, 64) : null;
+  const extraRaw = String(fd.get("ram_extra") ?? "");
+  const ramExtraGb = extraRaw ? intIn(extraRaw, 1, 64) : null;
+  const compareRaw = String(fd.get("compare_price") ?? "").trim();
+  const comparePkr = compareRaw ? intIn(compareRaw, 1, 100_000_000) : null;
   const battery = batteryRaw ? intIn(batteryRaw, 1, 100) : null;
   if (storageRaw && storageGb === null) return bad("ph_storage");
   if (ramRaw && ramGb === null) return bad("ph_ram");
+  if (extraRaw && (ramExtraGb === null || !ramGb)) return bad("ph_ram_extra");
+  // The earlier price must be higher than the price, and at most 90% off (so it stays believable).
+  if (compareRaw && (comparePkr === null || comparePkr <= pricePkr || pricePkr < comparePkr * 0.1)) return bad("ph_compare");
   if (batteryRaw && battery === null) return bad("ph_battery");
   if (imeiRaw && !/^[0-9]{15}$/.test(imeiRaw)) return bad("ph_imei");
 
@@ -106,11 +115,13 @@ export function parseListingForm(fd: FormData): Parsed<ListingInput> {
     model,
     storageGb,
     ramGb,
+    ramExtraGb,
     color: text(fd.get("color"), 30) || null,
     condition,
     battery,
     pta,
     pricePkr,
+    comparePkr,
     accessories: text(fd.get("accessories"), 150) || null,
     warranty: text(fd.get("warranty"), 100) || null,
     description: multiline(fd.get("description"), 1000) || null,

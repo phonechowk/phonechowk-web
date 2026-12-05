@@ -8,6 +8,7 @@ import {
   CONDITION_OPTIONS,
   PRICE_PRESETS,
   PTA_VALUES,
+  RAM_OPTIONS,
   SORT_VALUES,
   STORAGE_OPTIONS,
   buildHref,
@@ -45,6 +46,7 @@ export default function FilterBar({
   if (brand) active.push({ key: "brand", label: brand.name, href: buildHref(f, { brand: null }) });
   if (hasPrice) active.push({ key: "price", label: priceLabel(f.min, f.max), href: buildHref(f, { min: null, max: null }) });
   if (f.storage) active.push({ key: "storage", label: fmt(t.filters.storageOption, { n: f.storage }), href: buildHref(f, { storage: null }) });
+  if (f.ram) active.push({ key: "ram", label: fmt(t.filters.ramOption, { n: f.ram }), href: buildHref(f, { ram: null }) });
   if (f.condition) active.push({ key: "condition", label: fmt(t.filters.conditionMin, { n: f.condition }), href: buildHref(f, { condition: null }) });
   if (f.pta) active.push({ key: "pta", label: t.pta[f.pta], href: buildHref(f, { pta: null }) });
   if (f.sort !== "newest") active.push({ key: "sort", label: t.sort[f.sort], href: buildHref(f, { sort: "newest" }) });
@@ -52,7 +54,7 @@ export default function FilterBar({
   // Keep the other filters when searching (they travel as hidden fields of the search form).
   const keep: [string, string | number | undefined][] = [
     ["city", f.city], ["brand", f.brand], ["min", f.min], ["max", f.max],
-    ["storage", f.storage], ["condition", f.condition], ["pta", f.pta],
+    ["storage", f.storage], ["ram", f.ram], ["condition", f.condition], ["pta", f.pta],
     ["sort", f.sort === "newest" ? undefined : f.sort],
   ];
 
@@ -111,6 +113,7 @@ export default function FilterBar({
             {f.city && <input type="hidden" name="city" value={f.city} />}
             {f.brand && <input type="hidden" name="brand" value={f.brand} />}
             {f.storage && <input type="hidden" name="storage" value={f.storage} />}
+            {f.ram && <input type="hidden" name="ram" value={f.ram} />}
             {f.condition && <input type="hidden" name="condition" value={f.condition} />}
             {f.pta && <input type="hidden" name="pta" value={f.pta} />}
             {f.sort !== "newest" && <input type="hidden" name="sort" value={f.sort} />}
@@ -130,6 +133,13 @@ export default function FilterBar({
           <Option href={buildHref(f, { storage: null })} selected={!f.storage}>{t.filters.anyStorage}</Option>
           {STORAGE_OPTIONS.map((s) => (
             <Option key={s} href={buildHref(f, { storage: s })} selected={f.storage === s}>{fmt(t.filters.storageOption, { n: s })}</Option>
+          ))}
+        </Dropdown>
+
+        <Dropdown label={t.filters.ram} shown={f.ram ? fmt(t.filters.storageOption, { n: f.ram }) : undefined} active={Boolean(f.ram)}>
+          <Option href={buildHref(f, { ram: null })} selected={!f.ram}>{t.filters.any}</Option>
+          {RAM_OPTIONS.map((r) => (
+            <Option key={r} href={buildHref(f, { ram: r })} selected={f.ram === r}>{fmt(t.filters.ramOption, { n: r })}</Option>
           ))}
         </Dropdown>
 

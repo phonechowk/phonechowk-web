@@ -19,11 +19,13 @@ export interface Listing {
   model: string;
   storageGb: number | null;
   ramGb: number | null;
+  ramExtraGb: number | null; // extended (virtual) RAM, like the second 4 in 4+4
   color: string | null;
   condition: number; // 1 to 10
   batteryHealth: number | null; // 1 to 100
   pta: Pta;
   pricePkr: number;
+  comparePricePkr: number | null; // the earlier price, for showing a discount
   accessories: string | null;
   warrantyNote: string | null;
   description: string | null;
@@ -64,6 +66,7 @@ export interface Filters {
   min?: number;
   max?: number;
   storage?: number;
+  ram?: number;
   condition?: number;
   pta?: Pta;
   sort: Sort;

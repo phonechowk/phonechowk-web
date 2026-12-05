@@ -35,15 +35,22 @@ export default function ShareButton({
   }
 
   return (
-    <div>
-      <button type="button" onClick={share} className="btn-ghost">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        onClick={share}
+        aria-label={label}
+        title={label}
+        className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-line text-ink hover:bg-surface"
+      >
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
           <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
         </svg>
-        {label}
       </button>
-      <p role="status" className="m-0 mt-1 min-h-5 text-sm text-muted">{note}</p>
+      <p role="status" className={`absolute right-0 top-full z-10 m-0 mt-1 whitespace-nowrap rounded-lg bg-ink px-3 py-1 text-xs font-semibold text-bg ${note ? "" : "hidden"}`}>
+        {note}
+      </p>
     </div>
   );
 }

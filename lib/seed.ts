@@ -73,11 +73,13 @@ function item(
     model,
     storageGb,
     ramGb,
+    ramExtraGb: null,
     color,
     condition,
     batteryHealth,
     pta,
     pricePkr,
+    comparePricePkr: null,
     accessories: extra.accessories ?? null,
     warrantyNote: extra.warranty ?? null,
     description: extra.description ?? null,
@@ -88,7 +90,7 @@ function item(
   };
 }
 
-export const SEED_LISTINGS: Listing[] = [
+const BASE_LISTINGS: Listing[] = [
   item(0, "Apple", "iPhone 13", 128, 4, "Midnight", 9, 88, "pta_approved", 118000, "active", {
     accessories: "Box and cable",
     warranty: "7 days checking warranty",
@@ -127,3 +129,11 @@ export const SEED_LISTINGS: Listing[] = [
     description: "Sold.",
   }),
 ];
+
+// A few demo phones show the "4+4 GB" RAM style and a discount, so the layout can be checked.
+export const SEED_LISTINGS: Listing[] = BASE_LISTINGS.map((l) => {
+  if (l.model === "Spark 10 Pro") return { ...l, ramExtraGb: 8, comparePricePkr: 25000 };
+  if (l.model === "A57") return { ...l, ramExtraGb: 4, comparePricePkr: 23000 };
+  if (l.model === "Note 12") return { ...l, comparePricePkr: 28000 };
+  return l;
+});

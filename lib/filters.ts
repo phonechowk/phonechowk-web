@@ -2,6 +2,7 @@ import { cleanQuery } from "./search";
 import type { Filters, Pta, Sort } from "./types";
 
 export const STORAGE_OPTIONS = [32, 64, 128, 256, 512];
+export const RAM_OPTIONS = [2, 3, 4, 6, 8, 12, 16];
 export const CONDITION_OPTIONS = [9, 8, 7, 6];
 export const PTA_VALUES: Pta[] = ["pta_approved", "non_pta", "unknown"];
 export const SORT_VALUES: Sort[] = ["newest", "price_asc", "price_desc"];
@@ -35,6 +36,7 @@ export function parseFilters(sp: Raw): Filters {
   const ptaRaw = first(sp.pta) as Pta | undefined;
   const sortRaw = first(sp.sort) as Sort | undefined;
   const storage = int(sp.storage, 1, 4096);
+  const ram = int(sp.ram, 1, 64);
   return {
     q: cleanQuery(sp.q),
     city: cityRaw && /^[a-z0-9-]{1,30}$/.test(cityRaw) ? cityRaw : undefined,
@@ -42,6 +44,7 @@ export function parseFilters(sp: Raw): Filters {
     min: int(sp.min, 0, 10_000_000) || undefined,
     max: int(sp.max, 0, 10_000_000) || undefined,
     storage: storage && STORAGE_OPTIONS.includes(storage) ? storage : undefined,
+    ram: ram && RAM_OPTIONS.includes(ram) ? ram : undefined,
     condition: int(sp.condition, 1, 10),
     pta: ptaRaw && PTA_VALUES.includes(ptaRaw) ? ptaRaw : undefined,
     sort: sortRaw && SORT_VALUES.includes(sortRaw) ? sortRaw : "newest",
@@ -49,7 +52,7 @@ export function parseFilters(sp: Raw): Filters {
 }
 
 export function hasActiveFilters(f: Filters): boolean {
-  return Boolean(f.q || f.city || f.brand || f.min || f.max || f.storage || f.condition || f.pta || f.sort !== "newest");
+  return Boolean(f.q || f.city || f.brand || f.min || f.max || f.storage || f.ram || f.condition || f.pta || f.sort !== "newest");
 }
 
 // Change some filters and get the matching /phones address.
