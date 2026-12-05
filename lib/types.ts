@@ -33,6 +33,19 @@ export interface Listing {
   shop: ShopInfo;
 }
 
+export interface ShopProfile {
+  id: string;
+  name: string;
+  slug: string;
+  area: string;
+  address: string | null;
+  city: string | null;
+  phone: string;
+  whatsapp: string | null;
+  mapsUrl: string | null;
+  since: string | null; // when the shop was approved
+}
+
 export interface Brand {
   name: string;
   slug: string;

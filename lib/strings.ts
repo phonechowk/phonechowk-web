@@ -280,6 +280,22 @@ export const en = {
       not_approved: "Your shop is not approved yet.",
     },
   },
+  shopPage: {
+    verified: "Verified shop",
+    verifiedNote: "Checked by PhoneChowk: this shop has a real location and its documents were reviewed.",
+    since: "On PhoneChowk since {date}",
+    phonesAvailable: "{n} phones available",
+    phoneAvailableOne: "1 phone available",
+    contactWhatsapp: "WhatsApp the shop",
+    call: "Call the shop",
+    directions: "Open location on map",
+    address: "Address",
+    phonesTitle: "Phones from this shop",
+    noPhones: "This shop has no phones listed right now.",
+    allPhones: "See all shops' phones",
+    waMessage: "Hi, I found your shop on PhoneChowk. I have a question about your phones.",
+    viewShop: "View shop page",
+  },
   footer: {
     disclaimer:
       "PhoneChowk is a listing marketplace. Prices and phone conditions are set by each shop. Buyers and shops deal directly, and PhoneChowk is not a party to any sale. Please inspect any phone in person before paying.",

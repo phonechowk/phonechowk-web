@@ -80,7 +80,10 @@ export default async function ListingPage({ params }: { params: Params }) {
           <p className="mb-4 mt-2 text-3xl font-extrabold">{formatPkr(l.pricePkr)}</p>
 
           <p className="mb-4 text-sm text-muted">
-            {t.listing.soldShop} <strong className="text-ink">{l.shop.name}</strong>, {l.shop.area}
+            {t.listing.soldShop}{" "}
+            <Link href={`/shops/${l.shop.slug}`} className="font-bold text-link underline">{l.shop.name}</Link>
+            , {l.shop.area}{" "}
+            <Badge tone="brand">&#10003; {t.shopPage.verified}</Badge>
           </p>
 
           {sold ? (

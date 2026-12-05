@@ -1,7 +1,7 @@
 import { getSupabase, hasSupabase, listingImageUrl } from "./supabase";
 import { SEED_BRANDS, SEED_CITIES, SEED_LISTINGS } from "./seed";
 import { dbLike, matchesAll, words } from "./search";
-import type { Brand, City, Filters, Listing, ListingStatus, Pta } from "./types";
+import type { Brand, City, Filters, Listing, ListingStatus, Pta, ShopProfile } from "./types";
 
 const PUBLIC_STATUSES: ListingStatus[] = ["active", "reserved", "sold"];
 const PAGE_LIMIT = 60;
@@ -143,6 +143,56 @@ export async function getListings(
     return { rows: [], failed: true };
   }
   return { rows: soldLast((data ?? []).map(mapRow)), failed: false };
+}
+
+// A shop's public page. Only APPROVED shops can be read (the database enforces this),
+// so everyone on this page really is a verified shop.
+export async function getShopProfile(slug: string): Promise<ShopProfile | null> {
+  const sb = getSupabase();
+  if (!sb) {
+    const s = SEED_LISTINGS.find((l) => l.shop.slug === slug)?.shop;
+    return s ? { ...s, address: null, city: "Thatta", since: null } : null;
+  }
+  const { data, error } = await sb
+    .from("shops")
+    .select("id, name, slug, area, address, phone, whatsapp, maps_url, approved_at, cities(name)")
+    .eq("slug", slug)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (error || !data) {
+    if (error) console.error("shop query failed:", error.message);
+    return null;
+  }
+  const city = Array.isArray(data.cities) ? data.cities[0] : data.cities;
+  return {
+    id: data.id,
+    name: data.name,
+    slug: data.slug,
+    area: data.area,
+    address: data.address,
+    city: city?.name ?? null,
+    phone: data.phone,
+    whatsapp: data.whatsapp,
+    mapsUrl: data.maps_url,
+    since: data.approved_at,
+  };
+}
+
+export async function getShopListings(shopId: string): Promise<Listing[]> {
+  const sb = getSupabase();
+  if (!sb) return soldLast(SEED_LISTINGS.filter((l) => l.shop.id === shopId));
+  const { data, error } = await sb
+    .from("listings")
+    .select(SELECT)
+    .eq("shop_id", shopId)
+    .in("status", PUBLIC_STATUSES)
+    .order("created_at", { ascending: false })
+    .limit(PAGE_LIMIT);
+  if (error) {
+    console.error("shop listings query failed:", error.message);
+    return [];
+  }
+  return soldLast((data ?? []).map(mapRow));
 }
 
 export async function getListing(id: string): Promise<Listing | null> {
