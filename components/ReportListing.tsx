@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef } from "react";
+import SelectField from "@/components/SelectField";
 import SubmitButton from "@/components/SubmitButton";
 import { reportListing, type ReportState } from "@/app/phones/actions";
 
@@ -40,17 +41,19 @@ export default function ReportListing({ id }: { id: string }) {
                   {state.err === "bad" ? "Please choose a reason." : "Could not send. Please try again."}
                 </p>
               )}
-              <div>
-                <label htmlFor="rep-reason" className="mb-1 block font-semibold">What is wrong?</label>
-                <select id="rep-reason" name="reason" required defaultValue="" className="field w-full">
-                  <option value="" disabled>Choose a reason</option>
-                  <option value="scam">Looks fake or a scam</option>
-                  <option value="wrong_info">Wrong price or details</option>
-                  <option value="sold">Phone is already sold</option>
-                  <option value="photos">Photos are not of this phone</option>
-                  <option value="other">Something else</option>
-                </select>
-              </div>
+              <SelectField
+                name="reason"
+                label="What is wrong?"
+                defaultValue=""
+                options={[
+                  { value: "", label: "Choose a reason" },
+                  { value: "scam", label: "Looks fake or a scam" },
+                  { value: "wrong_info", label: "Wrong price or details" },
+                  { value: "sold", label: "Phone is already sold" },
+                  { value: "photos", label: "Photos are not of this phone" },
+                  { value: "other", label: "Something else" },
+                ]}
+              />
               <div>
                 <label htmlFor="rep-details" className="mb-1 block font-semibold">Details (optional)</label>
                 <textarea id="rep-details" name="details" rows={3} maxLength={500} className="field w-full" />
