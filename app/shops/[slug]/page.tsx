@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Badge from "@/components/Badge";
 import ListingCard from "@/components/ListingCard";
+import { getOrigin } from "@/lib/origin";
 import { safeUrl, telLink, waLink } from "@/lib/format";
 import { getShopListings, getShopProfile, hasSupabase } from "@/lib/listings";
 import { fmt, t } from "@/lib/strings";
@@ -29,6 +30,7 @@ export default async function ShopPage({ params }: { params: Params }) {
   const listings = await getShopListings(shop.id);
   const available = listings.filter((l) => l.status !== "sold").length;
   const contact = shop.whatsapp ?? shop.phone;
+  const shopUrl = `${await getOrigin()}/shops/${shop.slug}`;
   const maps = safeUrl(shop.mapsUrl);
   const since = shop.since
     ? new Date(shop.since).toLocaleDateString("en-GB", { month: "long", year: "numeric" })
@@ -61,7 +63,7 @@ export default async function ShopPage({ params }: { params: Params }) {
         )}
         <p className="mb-4 mt-3 text-sm text-muted">{t.shopPage.verifiedNote}</p>
         <div className="grid gap-2 sm:flex sm:flex-wrap">
-          <a className="btn" href={waLink(contact, t.shopPage.waMessage)} target="_blank" rel="noopener noreferrer">
+          <a className="btn" href={waLink(contact, fmt(t.shopPage.waMessage, { link: shopUrl }))} target="_blank" rel="noopener noreferrer">
             {t.shopPage.contactWhatsapp}
           </a>
           <a className="btn-ghost" href={telLink(shop.phone)}>{t.shopPage.call}</a>

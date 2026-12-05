@@ -64,6 +64,9 @@ summary:focus-visible {
   .btn-ghost {
     @apply inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-line bg-transparent px-5 py-3 text-base font-bold text-ink no-underline hover:bg-surface;
   }
+  .btn-danger {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-base font-bold text-white no-underline hover:bg-red-700;
+  }
   .field {
     @apply min-h-12 w-full rounded-[10px] border-[1.5px] border-line bg-bg px-3 py-2 text-base text-ink;
   }

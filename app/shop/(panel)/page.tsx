@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Badge from "@/components/Badge";
 import FormNotice from "@/components/FormNotice";
+import DeletePhone from "@/components/DeletePhone";
 import SubmitButton from "@/components/SubmitButton";
 import { formatPkr } from "@/lib/format";
 import { cleanQuery, matchesAll } from "@/lib/search";
@@ -169,10 +170,16 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                         {l.status !== "reserved" && l.status !== "draft" && status("reserved", s.markReserved)}
                         {l.status !== "sold" && l.status !== "draft" && status("sold", s.markSold)}
                         {l.status !== "draft" && status("draft", s.hide)}
-                        <form action={deleteListing}>
-                          <input type="hidden" name="id" value={l.id} />
-                          <SubmitButton pendingText={s.saving} confirm={s.deleteConfirm} className="btn-ghost !px-4 !text-sm">{s.delete}</SubmitButton>
-                        </form>
+                        <DeletePhone
+                          id={l.id}
+                          name={name}
+                          hideAction={setListingStatus}
+                          deleteAction={deleteListing}
+                          labels={{
+                            open: s.delete, title: s.deleteTitle, body: s.deleteBody, hide: s.hideInstead,
+                            hideNote: s.hideNote, del: s.deleteForever, close: s.closeDialog, cancel: s.cancel, working: s.saving,
+                          }}
+                        />
                       </div>
                     </div>
                   </li>

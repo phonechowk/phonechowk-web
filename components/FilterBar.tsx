@@ -166,7 +166,7 @@ export default function FilterBar({
             </Pill>
           ))}
           <Link
-            href={f.city ? `/phones?city=${f.city}` : "/phones"}
+            href={city ? "/phones?city=all" : "/phones"}
             className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-2 text-sm font-semibold text-link underline"
           >
             {t.filters.clearAll}

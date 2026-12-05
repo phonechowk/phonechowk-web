@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import Badge from "@/components/Badge";
 import ContactButtons from "@/components/ContactButtons";
 import Gallery from "@/components/Gallery";
+import ShareButton from "@/components/ShareButton";
+import { getOrigin } from "@/lib/origin";
 import PhoneArt from "@/components/PhoneArt";
 import { UUID_RE, formatPkr, safeUrl, telLink, waLink } from "@/lib/format";
 import { getListing, hasSupabase } from "@/lib/listings";
@@ -33,7 +35,9 @@ export default async function ListingPage({ params }: { params: Params }) {
   const sold = l.status === "sold";
   const contactNumber = l.shop.whatsapp ?? l.shop.phone;
   const phoneText = [name, l.storageGb ? `${l.storageGb}GB` : null].filter(Boolean).join(" ");
-  const waHref = waLink(contactNumber, fmt(t.listing.waMessage, { phone: phoneText, price: formatPkr(l.pricePkr) }));
+  const pageUrl = `${await getOrigin()}/phones/${l.id}`;
+  // The WhatsApp message carries the link of THIS phone, so the shop sees exactly which one it is.
+  const waHref = waLink(contactNumber, fmt(t.listing.waMessage, { phone: phoneText, price: formatPkr(l.pricePkr), link: pageUrl }));
   const mapHref = safeUrl(l.shop.mapsUrl);
 
   const rows: [string, string][] = [
@@ -102,6 +106,16 @@ export default async function ListingPage({ params }: { params: Params }) {
               />
             </>
           )}
+
+          <div className="mt-3">
+            <ShareButton
+              url={pageUrl}
+              title={name}
+              text={fmt(t.listing.shareText, { phone: phoneText, price: formatPkr(l.pricePkr) })}
+              label={t.listing.share}
+              copiedLabel={t.listing.shareCopied}
+            />
+          </div>
 
           {mapHref && (
             <p className="mt-3">

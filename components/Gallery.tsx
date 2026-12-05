@@ -21,8 +21,27 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
     setCurrent(Math.min(images.length - 1, Math.max(0, Math.round(el.scrollLeft / step))));
   }
 
+  // Arrow buttons (for computers; phones swipe).
+  function step(dir: 1 | -1) {
+    const el = stripRef.current;
+    const first = el?.children[0] as HTMLElement | undefined;
+    if (!el || !first) return;
+    const w = first.getBoundingClientRect().width + 12;
+    const next = Math.min(images.length - 1, Math.max(0, current + dir));
+    el.scrollTo({ left: next * w, behavior: "smooth" });
+  }
+  const arrow =
+    "absolute top-[calc(50%-1.5rem)] z-10 hidden h-12 w-12 items-center justify-center rounded-full bg-black/60 text-2xl font-bold text-white hover:bg-black/80 disabled:opacity-30 sm:inline-flex";
+
   return (
     <div>
+      <div className="relative">
+      {images.length > 1 && (
+        <>
+          <button type="button" onClick={() => step(-1)} disabled={current === 0} aria-label={g.prev} className={`${arrow} left-2`}>&lsaquo;</button>
+          <button type="button" onClick={() => step(1)} disabled={current >= images.length - 1} aria-label={g.next} className={`${arrow} right-2`}>&rsaquo;</button>
+        </>
+      )}
       <div
         ref={stripRef}
         onScroll={onStripScroll}
@@ -34,7 +53,7 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
             type="button"
             onClick={() => setViewer(i)}
             aria-label={fmt(g.open, { n: i + 1 })}
-            className="aspect-[4/3] w-[90%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-soft"
+            className="aspect-[4/3] w-[90%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-soft sm:w-full"
           >
             {/* Plain <img> + lazy loading keeps the page light on slow mobile data */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -43,10 +62,11 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
               alt={`${name}, ${fmt(g.photoOf, { n: i + 1, total: images.length })}`}
               loading={i === 0 ? "eager" : "lazy"}
               decoding="async"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           </button>
         ))}
+      </div>
       </div>
 
       {images.length > 1 && (
