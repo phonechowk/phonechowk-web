@@ -7,6 +7,7 @@ import Gallery from "@/components/Gallery";
 import ShareButton from "@/components/ShareButton";
 import { getOrigin } from "@/lib/origin";
 import PhoneArt from "@/components/PhoneArt";
+import ReportListing from "@/components/ReportListing";
 import { UUID_RE, discount, formatPkr, ramText, safeUrl, telLink, waLink } from "@/lib/format";
 import { getListing, hasSupabase } from "@/lib/listings";
 import { fmt, t } from "@/lib/strings";
@@ -168,6 +169,7 @@ export default async function ListingPage({ params }: { params: Params }) {
             ))}
           </ul>
           <p className="mt-6 rounded-xl border border-line bg-surface p-4 text-sm text-muted">{t.footer.disclaimer}</p>
+          <p className="m-0 mt-2"><ReportListing id={l.id} /></p>
         </div>
       </section>
     </div>

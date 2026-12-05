@@ -47,8 +47,15 @@ export default async function AdminHome() {
           Catalog: cities, brands and models
         </Link>
       </p>
-      <p className="mt-3 text-sm text-muted">
-        Coming next: removing listings and handling reports.
+      <p className="mt-3">
+        <Link href="/admin/listings" className="font-semibold text-link underline">
+          Listings: find and remove phones
+        </Link>
+      </p>
+      <p className="mt-3">
+        <Link href="/admin/reports" className="font-semibold text-link underline">
+          Reports: check what buyers flagged
+        </Link>
       </p>
     </div>
   );
