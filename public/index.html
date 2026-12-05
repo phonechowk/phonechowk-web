@@ -26,7 +26,7 @@ a{color:inherit}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 header{padding:16px 0;border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.hnav{display:flex;gap:8px;flex-wrap:wrap}
+.hnav{display:flex;gap:8px}
 header img{height:40px;width:auto;display:block}
 .btn{display:inline-block;background:var(--brand);color:var(--brand-ink);font-weight:700;text-decoration:none;border:0;border-radius:12px;padding:14px 22px;font-size:1rem;cursor:pointer;min-height:48px}
 .btn:hover{filter:brightness(.95)}
@@ -65,6 +65,7 @@ label .note{font-weight:400}
 footer{padding:28px 0 40px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
 footer p{margin:6px 0}
 footer a,.note a{color:var(--text)}
+@media (max-width:639px){.hnav{width:100%;display:grid;grid-template-columns:1fr 1fr}.hnav .btn{text-align:center;padding-left:8px;padding-right:8px}.hnav .hide-sm{display:none}.hnav .btn.login{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}.cta{display:grid;grid-template-columns:1fr}.cta .btn{text-align:center}}
 </style>
 </head>
 <body>
@@ -78,7 +79,8 @@ footer a,.note a{color:var(--text)}
     <!-- BROWSE LINK: keep only once real shops are listed (see README) -->
     <div class="hnav">
       <a class="btn ghost small" href="/phones">Browse phones</a>
-      <a class="btn small" href="#join">Join as a shop</a>
+      <a class="btn ghost small login" href="/shop/login">Shop login</a>
+      <a class="btn small hide-sm" href="#join">Join as a shop</a>
     </div>
   </div>
 </header>
@@ -168,7 +170,7 @@ footer a,.note a{color:var(--text)}
 <footer>
   <div class="wrap">
     <p><strong>PhoneChowk</strong> is a listing marketplace. Prices and phone conditions are set by each shop. Buyers and shops deal directly, and PhoneChowk is not a party to any sale. Please inspect any phone in person before paying.</p>
-    <p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a></p>
+    <p><a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/shop/login">Shop login</a></p>
     <p>&copy; <span id="yr">2026</span> PhoneChowk</p>
   </div>
 </footer>

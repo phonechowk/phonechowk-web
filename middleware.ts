@@ -17,7 +17,10 @@ export async function middleware(request: NextRequest) {
       setAll(list: { name: string; value: string; options: CookieOptions }[]) {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        const browserSession = request.cookies.get("pc-session")?.value === "browser";
+        list.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, browserSession ? { ...options, maxAge: undefined, expires: undefined } : options),
+        );
       },
     },
   });

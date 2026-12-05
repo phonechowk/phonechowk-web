@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { UUID_RE } from "@/lib/format";
 import { createSessionClient } from "@/lib/session";
@@ -26,7 +27,12 @@ export async function shopSignIn(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   if (!email || !password || email.length > 200 || password.length > 200) redirect("/shop/login?error=1");
-  const supabase = await createSessionClient();
+  // "Keep me signed in" ticked (default): stay logged in on this device. Unticked: log out when the browser closes.
+  const keep = formData.get("keep") === "on";
+  const jar = await cookies();
+  if (keep) jar.delete("pc-session");
+  else jar.set("pc-session", "browser", { path: "/", httpOnly: true, sameSite: "lax", secure: true });
+  const supabase = await createSessionClient({ browserSession: !keep });
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/shop/login?error=1");
   // Team logins belong in the admin area, not in a shop.

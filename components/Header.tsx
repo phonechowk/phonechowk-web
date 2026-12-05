@@ -13,11 +13,14 @@ export default function Header() {
             <img src="/phonechowk-header-light.svg" alt="PhoneChowk" width={175} height={40} className="block h-10 w-auto" />
           </picture>
         </a>
-        <nav className="flex items-center gap-2">
+        <nav className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
           <Link href="/phones" className="btn-ghost !px-4">
             {t.nav.browse}
           </Link>
-          <a href="/#join" className="btn hidden sm:inline-flex">
+          <Link href="/shop/login" className="btn-ghost !px-4 max-sm:!border-brand max-sm:!bg-brand max-sm:!text-[#14181f] sm:!px-4">
+            {t.nav.shopLogin}
+          </Link>
+          <a href="/#join" className="btn hidden sm:inline-flex !px-4">
             {t.nav.join}
           </a>
         </nav>

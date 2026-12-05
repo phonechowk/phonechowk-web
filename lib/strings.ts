@@ -12,6 +12,7 @@ export const en = {
     home: "PhoneChowk home",
     browse: "Browse phones",
     join: "Join as a shop",
+    shopLogin: "Shop login",
   },
   browse: {
     heading: "Used phones in Thatta",
@@ -121,6 +122,11 @@ export const en = {
     range: "This number is not in the allowed range.",
   },
   shop: {
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    keepSignedIn: "Keep me signed in on this device",
+    forgot: "Forgot your password? Ask us on WhatsApp",
+    forgotMessage: "Hi PhoneChowk, I forgot my shop password. Please reset it. My shop name: ... My login email: ...",
     emailMissing: "Please enter your email address.",
     passwordMissing: "Please enter your password.",
     areaName: "Shop area",

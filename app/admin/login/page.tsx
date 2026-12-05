@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import Form from "@/components/Form";
+import LoginFields from "@/components/LoginFields";
+import SubmitButton from "@/components/SubmitButton";
 import { hasSupabase } from "@/lib/supabase";
+import { t } from "@/lib/strings";
 import { signIn } from "../actions";
 
 export const metadata: Metadata = {
@@ -29,17 +33,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
         </p>
       )}
 
-      <form action={signIn} className="grid gap-4">
-        <div>
-          <label className="label" htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" autoComplete="username" required maxLength={200} className="field" />
-        </div>
-        <div>
-          <label className="label" htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} className="field" />
-        </div>
-        <button type="submit" className="btn">Log in</button>
-      </form>
+      <Form action={signIn} className="grid gap-4">
+        <LoginFields />
+        <SubmitButton pendingText={t.shop.saving}>{t.shop.logIn}</SubmitButton>
+      </Form>
     </div>
   );
 }
