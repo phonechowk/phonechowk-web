@@ -45,6 +45,7 @@ export interface City {
 }
 
 export interface Filters {
+  q?: string;
   city?: string;
   brand?: string;
   min?: number;

@@ -38,6 +38,7 @@ export default function FilterBar({
   // Pills for every filter that is switched on. They sit in ONE line that scrolls
   // sideways (like breadcrumbs). Tap a pill to remove that filter.
   const active: { key: string; label: string; href: string }[] = [];
+  if (f.q) active.push({ key: "q", label: fmt(t.filters.searchPill, { q: f.q }), href: buildHref(f, { q: null }) });
   if (city) active.push({ key: "city", label: city.name, href: buildHref(f, { city: null }) });
   if (brand) active.push({ key: "brand", label: brand.name, href: buildHref(f, { brand: null }) });
   if (hasPrice) active.push({ key: "price", label: priceLabel(f.min, f.max), href: buildHref(f, { min: null, max: null }) });
@@ -46,8 +47,21 @@ export default function FilterBar({
   if (f.pta) active.push({ key: "pta", label: t.pta[f.pta], href: buildHref(f, { pta: null }) });
   if (f.sort !== "newest") active.push({ key: "sort", label: t.sort[f.sort], href: buildHref(f, { sort: "newest" }) });
 
+  // Keep the other filters when searching (they travel as hidden fields of the search form).
+  const keep: [string, string | number | undefined][] = [
+    ["city", f.city], ["brand", f.brand], ["min", f.min], ["max", f.max],
+    ["storage", f.storage], ["condition", f.condition], ["pta", f.pta],
+    ["sort", f.sort === "newest" ? undefined : f.sort],
+  ];
+
   return (
     <section aria-label={t.browse.filters} className="mb-6">
+      <form action="/phones" method="get" role="search" className="mb-3 flex gap-2">
+        {keep.map(([k, v]) => v !== undefined && <input key={k} type="hidden" name={k} value={String(v)} />)}
+        <label htmlFor="phone-search" className="sr-only">{t.browse.searchLabel}</label>
+        <input id="phone-search" type="search" name="q" defaultValue={f.q ?? ""} maxLength={40} placeholder={t.browse.searchPlaceholder} className="field min-w-0 flex-1" />
+        <button type="submit" className="btn shrink-0 !px-5">{t.browse.searchButton}</button>
+      </form>
       {/* Dropdown buttons: one scrolling line on phones, wrapping on bigger screens */}
       <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {/* The city dropdown appears by itself once more than one city is switched on in admin */}

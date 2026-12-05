@@ -1,5 +1,6 @@
 import { getSupabase, hasSupabase, listingImageUrl } from "./supabase";
 import { SEED_BRANDS, SEED_CITIES, SEED_LISTINGS } from "./seed";
+import { dbLike, matchesAll, words } from "./search";
 import type { Brand, City, Filters, Listing, ListingStatus, Pta } from "./types";
 
 const PUBLIC_STATUSES: ListingStatus[] = ["active", "reserved", "sold"];
@@ -95,6 +96,7 @@ export async function getListings(
     let rows = SEED_LISTINGS.filter(
       (l) =>
         (cityId === undefined || cityId === SEED_CITIES[0].id) &&
+        (!f.q || matchesAll(`${l.brand} ${l.model} ${l.color ?? ""}`, f.q)) &&
         (!f.brand || l.brandSlug === f.brand) &&
         (f.min === undefined || l.pricePkr >= f.min) &&
         (f.max === undefined || l.pricePkr <= f.max) &&
@@ -114,6 +116,14 @@ export async function getListings(
 
   let q = sb.from("listings").select(SELECT).in("status", PUBLIC_STATUSES);
   if (cityId !== undefined) q = q.eq("shops.city_id", cityId);
+  // Every typed word must match the model or the brand name.
+  if (f.q) {
+    for (const w of words(f.q)) {
+      const { data: hit } = await sb.from("brands").select("id").ilike("name", w.length >= 3 ? `%${w}%` : `${w}%`);
+      const ids = (hit ?? []).map((b: { id: number }) => b.id);
+      q = q.or(ids.length ? `${dbLike("model", w)},brand_id.in.(${ids.join(",")})` : dbLike("model", w));
+    }
+  }
   if (f.brand) q = q.eq("brands.slug", f.brand);
   if (f.min !== undefined) q = q.gte("price_pkr", f.min);
   if (f.max !== undefined) q = q.lte("price_pkr", f.max);

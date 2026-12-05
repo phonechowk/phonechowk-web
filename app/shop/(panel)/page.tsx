@@ -3,6 +3,7 @@ import Badge from "@/components/Badge";
 import FormNotice from "@/components/FormNotice";
 import SubmitButton from "@/components/SubmitButton";
 import { formatPkr } from "@/lib/format";
+import { cleanQuery, matchesAll } from "@/lib/search";
 import { getShopContext } from "@/lib/shopSession";
 import { listingImageUrl } from "@/lib/supabase";
 import { fmt, t } from "@/lib/strings";
@@ -51,7 +52,11 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
     .maybeSingle();
   const docsDone = Boolean(kyc?.cnic_front_path && kyc?.cnic_back_path && kyc?.shop_photo_path);
 
+  const q = cleanQuery(sp.q);
+  const STATUS_TABS = ["active", "reserved", "sold", "draft"] as const;
+  const statusFilter = STATUS_TABS.find((x) => x === sp.status);
   let listings: Row[] = [];
+  let totalCount = 0;
   if (shop.status === "approved") {
     const { data } = await supabase
       .from("listings")
@@ -59,7 +64,12 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
       .eq("shop_id", shop.id)
       .neq("status", "removed")
       .order("created_at", { ascending: false });
-    listings = (data ?? []) as unknown as Row[];
+    const all = (data ?? []) as unknown as Row[];
+    totalCount = all.length;
+    // Search and status filter run here (a shop has few phones, so this is quick).
+    listings = all.filter(
+      (l) => (!statusFilter || l.status === statusFilter) && (!q || matchesAll(`${l.brands?.name ?? ""} ${l.model}`, q)),
+    );
   }
 
   return (
@@ -87,8 +97,39 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
             <h2 className="m-0 text-xl font-bold">{s.myPhones}</h2>
             <Link href="/shop/phones/new" className="btn">{s.addPhone}</Link>
           </div>
-          {listings.length === 0 ? (
+          {totalCount > 0 && (
+            <div className="mb-4">
+              <form action="/shop" method="get" role="search" className="flex gap-2">
+                {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
+                <label htmlFor="shop-search" className="sr-only">{s.searchPhones}</label>
+                <input id="shop-search" type="search" name="q" defaultValue={q ?? ""} maxLength={40} placeholder={s.searchPhonesHint} className="field min-w-0 flex-1" />
+                <button type="submit" className="btn shrink-0 !px-5">{s.searchButton}</button>
+              </form>
+              <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+                {([undefined, ...STATUS_TABS] as const).map((x) => {
+                  const params = new URLSearchParams();
+                  if (q) params.set("q", q);
+                  if (x) params.set("status", x);
+                  const label = !x ? s.filterAll : x === "draft" ? s.statusDraft : t.status[x];
+                  return (
+                    <Link
+                      key={x ?? "all"}
+                      href={params.toString() ? `/shop?${params}` : "/shop"}
+                      aria-current={x === statusFilter ? "page" : undefined}
+                      className={`inline-flex min-h-12 shrink-0 items-center rounded-full border-2 px-4 text-sm font-semibold no-underline ${x === statusFilter ? "border-brand bg-soft" : "border-line"}`}
+                    >
+                      {label}
+                    </Link>
+                  );
+                })}
+              </div>
+              <p role="status" className="m-0 mt-2 text-sm text-muted">{fmt(s.filterShown, { n: listings.length })}</p>
+            </div>
+          )}
+          {totalCount === 0 ? (
             <p className="text-muted">{s.noPhones}</p>
+          ) : listings.length === 0 ? (
+            <p className="text-muted">{s.noMatch}</p>
           ) : (
             <>
             <p className="m-0 mb-3 text-sm text-muted">{s.statusHelp}</p>
