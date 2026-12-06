@@ -4,6 +4,7 @@ import Form from "@/components/Form";
 import FormNotice from "@/components/FormNotice";
 import ImagePicker from "@/components/ImagePicker";
 import SelectField from "@/components/SelectField";
+import TimeField from "@/components/TimeField";
 import SubmitButton from "@/components/SubmitButton";
 import { UUID_RE } from "@/lib/format";
 import { createSessionClient } from "@/lib/session";
@@ -71,14 +72,8 @@ export default async function AdminEditShop({ params, searchParams }: { params: 
           <textarea id="about" name="about" rows={3} maxLength={300} defaultValue={shop.about ?? ""} className="field" />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="label" htmlFor="opens_at">{s.opens}</label>
-            <input id="opens_at" name="opens_at" type="time" defaultValue={shop.opens_at ?? ""} className="field" />
-          </div>
-          <div>
-            <label className="label" htmlFor="closes_at">{s.closes}</label>
-            <input id="closes_at" name="closes_at" type="time" defaultValue={shop.closes_at ?? ""} className="field" />
-          </div>
+          <TimeField name="opens_at" label={s.opens} defaultValue={shop.opens_at} />
+          <TimeField name="closes_at" label={s.closes} defaultValue={shop.closes_at} align="right" />
         </div>
         <SelectField
           name="weekly_off"

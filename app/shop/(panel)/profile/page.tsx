@@ -4,6 +4,7 @@ import Form from "@/components/Form";
 import FormNotice from "@/components/FormNotice";
 import ImagePicker from "@/components/ImagePicker";
 import SelectField from "@/components/SelectField";
+import TimeField from "@/components/TimeField";
 import SubmitButton from "@/components/SubmitButton";
 import { waLink } from "@/lib/format";
 import { SUPPORT_WHATSAPP } from "@/lib/site";
@@ -77,14 +78,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
 
         <h2 className="mb-0 mt-2 text-xl font-bold">{s.hours}</h2>
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="label" htmlFor="opens_at">{s.opens}</label>
-            <input id="opens_at" name="opens_at" type="time" defaultValue={e.opens_at ?? ""} className="field" />
-          </div>
-          <div>
-            <label className="label" htmlFor="closes_at">{s.closes}</label>
-            <input id="closes_at" name="closes_at" type="time" defaultValue={e.closes_at ?? ""} className="field" />
-          </div>
+          <TimeField name="opens_at" label={s.opens} defaultValue={e.opens_at} />
+          <TimeField name="closes_at" label={s.closes} defaultValue={e.closes_at} align="right" />
         </div>
         <SelectField
           name="weekly_off"
