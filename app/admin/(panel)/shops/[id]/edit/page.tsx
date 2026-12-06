@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BackLink from "@/components/BackLink";
 import Form from "@/components/Form";
 import FormNotice from "@/components/FormNotice";
 import ImagePicker from "@/components/ImagePicker";
@@ -30,7 +31,7 @@ export default async function AdminEditShop({ params, searchParams }: { params: 
 
   return (
     <div className="max-w-xl">
-      <Link href={`/admin/shops/${id}`} className="font-semibold text-link underline">&larr; Back to shop</Link>
+      <BackLink href={`/admin/shops/${id}`} label="Back to shop" history={false} />
       <h1 className="m-0 mt-3 text-3xl font-extrabold tracking-tight">Edit {shop.name}</h1>
       <p className="mb-5 mt-2 text-muted">Changes go live on the shop page right away. The shop link stays the same, even if you change the name.</p>
       <FormNotice sp={sp} />

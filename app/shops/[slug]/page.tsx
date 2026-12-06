@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Badge from "@/components/Badge";
@@ -47,9 +48,7 @@ export default async function ShopPage({ params }: { params: Params }) {
         </p>
       )}
 
-      <Link href="/phones" className="mb-4 inline-flex min-h-12 items-center font-semibold text-link underline">
-        &larr; {t.listing.back}
-      </Link>
+      <BackLink href="/phones" label={t.listing.back} />
 
       <section className="rounded-2xl border border-line bg-surface p-5">
         <div className="mb-2 flex flex-wrap items-center gap-2">

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import { redirect } from "next/navigation";
 import Form from "@/components/Form";
 import FormNotice from "@/components/FormNotice";
@@ -32,6 +32,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="max-w-xl">
+      <BackLink href="/shop" label={s.navDashboard} history={false} />
       <h1 className="m-0 text-3xl font-extrabold tracking-tight">{s.profileTitle}</h1>
       <p className="mb-5 mt-2 text-muted">{s.profileEditSub}</p>
       <FormNotice sp={sp} />
@@ -105,7 +106,6 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
           {s.lockedCta}
         </a>
       </div>
-      <p className="mt-4"><Link href="/shop" className="font-semibold text-link underline">&larr; {s.navDashboard}</Link></p>
     </div>
   );
 }

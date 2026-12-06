@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import NavTracker from "@/components/NavTracker";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { hasSupabase } from "@/lib/supabase";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col bg-bg text-ink antialiased">
+        <NavTracker />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

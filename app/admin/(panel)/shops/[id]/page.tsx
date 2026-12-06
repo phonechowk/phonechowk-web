@@ -1,3 +1,4 @@
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UUID_RE, safeUrl, waLink } from "@/lib/format";
@@ -43,7 +44,7 @@ export default async function AdminShop({ params, searchParams }: { params: Para
 
   return (
     <div className="max-w-2xl">
-      <Link href="/admin/shops" className="font-semibold text-link underline">&larr; All shops</Link>
+      <BackLink href="/admin/shops" label="All shops" history={false} />
       <h1 className="m-0 mt-3 text-3xl font-extrabold tracking-tight">{shop.name}</h1>
       <p className="m-0 mt-1 text-muted">Status: <strong className="text-ink">{shop.status}</strong>{shop.rejection_reason ? ` (${shop.rejection_reason})` : ""}</p>
       {sp.ok && <p role="status" className="mt-3 rounded-xl border border-line bg-surface p-3 font-semibold">{sp.ok === "edited" ? "Details saved." : `Done. Shop is now: ${String(sp.ok)}`}</p>}
