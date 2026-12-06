@@ -10,11 +10,13 @@ export default function DeletePhone({
   hideAction,
   deleteAction,
   labels,
+  fullWidth,
 }: {
   id: string;
   name: string;
   hideAction: (fd: FormData) => void | Promise<void>;
   deleteAction: (fd: FormData) => void | Promise<void>;
+  fullWidth?: boolean;
   labels: {
     open: string;
     title: string;
@@ -33,7 +35,7 @@ export default function DeletePhone({
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700"
+        className={`inline-flex min-h-12 items-center justify-center rounded-xl bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700 ${fullWidth ? "w-full" : ""}`}
       >
         {labels.open}
       </button>

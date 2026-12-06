@@ -198,56 +198,80 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                   <form action={setListingStatus}>
                     <input type="hidden" name="id" value={l.id} />
                     <input type="hidden" name="status" value={to} />
-                    <SubmitButton pendingText={s.saving} className={`${ghost ? "btn-ghost" : "btn"} !px-4 !text-sm`}>{label}</SubmitButton>
+                    <SubmitButton pendingText={s.saving} className={`${ghost ? "btn-ghost" : "btn"} w-full !px-3 !text-sm`}>{label}</SubmitButton>
                   </form>
                 );
+                const off = discount(l.price_pkr, l.compare_price_pkr);
+                const specs = [
+                  l.ram_gb ? ramText(l.ram_gb, l.ram_extra_gb) + " RAM" : "",
+                  l.storage_gb ? fmt(t.filters.storageOption, { n: l.storage_gb }) : "",
+                ].filter(Boolean).join(" · ");
+                // One main button per phone (what a shop does next). Everything else is under "More".
+                const main =
+                  l.status === "draft" ? status("active", s.publishNow, false)
+                  : l.status === "active" ? status("sold", s.markSold, false)
+                  : status("active", s.markAvailable, false);
                 return (
-                  <li key={l.id} className="flex gap-3 rounded-2xl border border-line bg-surface p-3">
-                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-soft">
-                      {first && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={listingImageUrl(first.path)} alt="" loading="lazy" className="h-full w-full object-cover" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="m-0 truncate font-bold">{name}</p>
-                      <p className="m-0 text-sm text-muted">
-                        {[l.ram_gb ? ramText(l.ram_gb, l.ram_extra_gb) + " RAM" : "", l.storage_gb ? fmt(t.filters.storageOption, { n: l.storage_gb }) : ""].filter(Boolean).join(" · ")}
-                        {l.ram_gb || l.storage_gb ? " · " : ""}
-                        {formatPkr(l.price_pkr)}
-                        {discount(l.price_pkr, l.compare_price_pkr) && (
-                          <> <s>{formatPkr(l.compare_price_pkr as number)}</s> ({discount(l.price_pkr, l.compare_price_pkr)?.percent}% off)</>
+                  <li key={l.id} className="rounded-2xl border border-line bg-surface p-3">
+                    <div className="flex gap-3">
+                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-soft">
+                        {first && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={listingImageUrl(first.path)} alt="" loading="lazy" className="h-full w-full object-cover" />
                         )}
-                      </p>
-                      {stats[l.id] && (
-                        <p className="m-0 text-xs text-muted">
-                          {fmt(s.phoneStats, { views: stats[l.id].view, wa: stats[l.id].whatsapp_click, calls: stats[l.id].call_click })}
-                        </p>
-                      )}
-                      <div className="mt-1">
-                        <Badge tone={l.status === "active" ? "brand" : "dark"}>
-                          {l.status === "draft" ? s.statusDraft : t.status[l.status as "active" | "reserved" | "sold"]}
-                        </Badge>
                       </div>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        <Link href={`/shop/phones/${l.id}`} className="btn-ghost !px-4 !text-sm">{s.editPhone}</Link>
-                        <Link href={`/shop/phones/new?from=${l.id}`} className="btn-ghost !px-4 !text-sm">{s.duplicate}</Link>
-                        {l.status !== "active" && status("active", l.status === "draft" ? s.publishNow : s.markAvailable, false)}
-                        {l.status !== "reserved" && l.status !== "draft" && status("reserved", s.markReserved)}
-                        {l.status !== "sold" && l.status !== "draft" && status("sold", s.markSold)}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="m-0 min-w-0 truncate font-bold">{name}</p>
+                          <Badge tone={l.status === "active" ? "brand" : "dark"}>
+                            {l.status === "draft" ? s.statusDraft : t.status[l.status as "active" | "reserved" | "sold"]}
+                          </Badge>
+                        </div>
+                        {specs && <p className="m-0 text-sm text-muted">{specs}</p>}
+                        <p className="m-0 mt-0.5 flex flex-wrap items-baseline gap-x-2 font-extrabold">
+                          {formatPkr(l.price_pkr)}
+                          {off && (
+                            <>
+                              <s className="text-sm font-normal text-muted">{formatPkr(l.compare_price_pkr as number)}</s>
+                              <span className="text-xs font-bold text-link">{off.percent}% off</span>
+                            </>
+                          )}
+                        </p>
+                        {stats[l.id] && (
+                          <p className="m-0 mt-0.5 text-xs text-muted">
+                            {fmt(s.phoneStats, { views: stats[l.id].view, wa: stats[l.id].whatsapp_click, calls: stats[l.id].call_click })}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <Link href={`/shop/phones/${l.id}`} className="btn-ghost w-full !px-3 !text-sm">{s.editPhone}</Link>
+                      {main}
+                    </div>
+
+                    <details className="group mt-2">
+                      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-1 rounded-xl text-sm font-semibold text-muted hover:bg-soft [&::-webkit-details-marker]:hidden">
+                        {s.moreActions} <span aria-hidden="true" className="text-xs transition-transform group-open:rotate-180">&#9662;</span>
+                      </summary>
+                      <div className="mt-1 grid gap-2 border-t border-line pt-3">
+                        <Link href={`/shop/phones/new?from=${l.id}`} className="btn-ghost w-full !px-3 !text-sm">{s.duplicate}</Link>
+                        {l.status === "active" && status("reserved", s.markReserved)}
+                        {l.status === "reserved" && status("sold", s.markSold)}
                         {l.status !== "draft" && status("draft", s.hide)}
                         <DeletePhone
                           id={l.id}
                           name={name}
                           hideAction={setListingStatus}
                           deleteAction={deleteListing}
+                          fullWidth
                           labels={{
                             open: s.delete, title: s.deleteTitle, body: s.deleteBody, hide: s.hideInstead,
                             hideNote: s.hideNote, del: s.deleteForever, close: s.closeDialog, cancel: s.cancel, working: s.saving,
                           }}
                         />
                       </div>
-                    </div>
+                    </details>
                   </li>
                 );
               })}
