@@ -191,7 +191,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
           ) : (
             <>
             <p className="m-0 mb-3 text-sm text-muted">{s.statusHelp}</p>
-            <ul className="m-0 grid list-none gap-3 p-0">
+            <ul className="m-0 grid min-w-0 list-none gap-3 p-0">
               {listings.map((l) => {
                 const first = [...l.listing_images].sort((a, b) => a.position - b.position)[0];
                 const name = `${l.brands?.name ?? ""} ${l.model}`.trim();
@@ -224,7 +224,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                   : l.status === "active" ? status("sold", s.markSold, false)
                   : status("active", s.markAvailable, false);
                 return (
-                  <li key={l.id} className="rounded-2xl border border-line bg-surface p-3">
+                  <li key={l.id} className="min-w-0 rounded-2xl border border-line bg-surface p-3">
                     <div className="flex gap-3">
                       <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-soft">
                         {first && (
@@ -234,7 +234,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="m-0 min-w-0 truncate font-bold">{name}</p>
+                          <p className="m-0 min-w-0 break-words font-bold [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{name}</p>
                           <Badge tone={l.status === "active" && !expired ? "brand" : "dark"}>
                             {expired ? s.statusExpired : l.status === "draft" ? s.statusDraft : t.status[l.status as "active" | "reserved" | "sold"]}
                           </Badge>

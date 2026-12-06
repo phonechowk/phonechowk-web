@@ -109,8 +109,10 @@ export default async function ListingPage({ params }: { params: Params }) {
           <p className="mb-4 text-sm text-muted">
             {t.listing.soldShop}{" "}
             <Link href={`/shops/${l.shop.slug}`} className="font-bold text-link underline">{l.shop.name}</Link>
+            {/* phones: a small tick right after the name; bigger screens: the full "Verified shop" label */}
+            <span role="img" aria-label={t.shopPage.verified} title={t.shopPage.verified} className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand align-text-bottom text-xs font-extrabold text-ink sm:hidden">&#10003;</span>
             , {l.shop.area}{" "}
-            <Badge tone="brand">&#10003; {t.shopPage.verified}</Badge>
+            <span className="hidden sm:inline"><Badge tone="brand">&#10003; {t.shopPage.verified}</Badge></span>
           </p>
 
           {sold ? (
