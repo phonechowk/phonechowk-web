@@ -117,7 +117,9 @@ export async function saveShop(formData: FormData) {
 
   let shopId = shop?.id;
   if (shop) {
-    const { error } = await supabase.from("shops").update(row).eq("id", shop.id);
+    // A rejected shop that sends its details again goes back to "pending", so the admin sees it.
+    const patch = shop.status === "rejected" ? { ...row, status: "pending", rejection_reason: null } : row;
+    const { error } = await supabase.from("shops").update(patch).eq("id", shop.id);
     if (error) done("/shop/setup", "err", "save_shop", error.message);
   } else {
     const slug = `${slugify(input.name) || "shop"}-${randomUUID().slice(0, 5)}`;

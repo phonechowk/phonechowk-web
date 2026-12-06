@@ -25,6 +25,8 @@ type Row = {
   listing_images: { path: string; position: number }[];
 };
 
+type RemovedRow = { id: string; model: string; removed_reason: string | null; brands: { name: string } | null };
+
 export default async function ShopHome({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const { supabase, shop } = await getShopContext();
@@ -61,6 +63,9 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
   const statusFilter = STATUS_TABS.find((x) => x === sp.status);
   let listings: Row[] = [];
   let totalCount = 0;
+  const stats: Record<string, { view: number; whatsapp_click: number; call_click: number }> = {};
+  const totals = { view: 0, whatsapp_click: 0, call_click: 0 };
+  let removed: RemovedRow[] = [];
   if (shop.status === "approved") {
     const { data } = await supabase
       .from("listings")
@@ -70,6 +75,26 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
       .order("created_at", { ascending: false });
     const all = (data ?? []) as unknown as Row[];
     totalCount = all.length;
+    // Buyer actions of the last 7 days (views, WhatsApp taps, calls) for this shop.
+    const since = new Date(Date.now() - 7 * 86400000).toISOString();
+    const { data: ev } = await supabase
+      .from("listing_events")
+      .select("listing_id,type")
+      .eq("shop_id", shop.id)
+      .gte("created_at", since)
+      .limit(5000);
+    for (const e of (ev ?? []) as { listing_id: string; type: string }[]) {
+      const c = (stats[e.listing_id] ??= { view: 0, whatsapp_click: 0, call_click: 0 });
+      if (e.type in c) c[e.type as keyof typeof c]++;
+      if (e.type in totals) totals[e.type as keyof typeof totals]++;
+    }
+    // Phones an admin removed (the shop can still read its own rows).
+    const { data: rem } = await supabase
+      .from("listings")
+      .select("id,model,removed_reason,brands(name)")
+      .eq("shop_id", shop.id)
+      .eq("status", "removed");
+    removed = (rem ?? []) as unknown as RemovedRow[];
     // Search and status filter run here (a shop has few phones, so this is quick).
     listings = all.filter(
       (l) => (!statusFilter || l.status === statusFilter) && (!q || matchesAll(`${l.brands?.name ?? ""} ${l.model}`, q)),
@@ -97,6 +122,34 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
 
       {shop.status === "approved" && (
         <>
+          {removed.length > 0 && (
+            <div role="status" className="mb-6 rounded-2xl border border-line bg-surface p-4">
+              <h2 className="m-0 text-lg font-bold">{s.removedTitle}</h2>
+              <p className="m-0 mt-1 text-sm text-muted">{s.removedBody}</p>
+              <ul className="m-0 mt-2 list-disc pl-5 text-sm">
+                {removed.map((r) => (
+                  <li key={r.id}>
+                    <strong>{`${r.brands?.name ?? ""} ${r.model}`.trim()}</strong>
+                    {r.removed_reason ? `. ${fmt(s.removedReason, { reason: r.removed_reason })}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="mb-6 rounded-2xl border border-line bg-surface p-4">
+            <h2 className="m-0 text-lg font-bold">{s.statsTitle}</h2>
+            <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+              {([[totals.view, s.statsViews], [totals.whatsapp_click, s.statsWhatsapp], [totals.call_click, s.statsCalls]] as [number, string][]).map(([n, label]) => (
+                <div key={label}>
+                  <p className="m-0 text-3xl font-extrabold">{n}</p>
+                  <p className="m-0 text-xs text-muted">{label}</p>
+                </div>
+              ))}
+            </div>
+            <p className="m-0 mt-2 text-xs text-muted">{s.statsHint}</p>
+          </div>
+
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="m-0 text-xl font-bold">{s.myPhones}</h2>
             <Link href="/shop/phones/new" className="btn">{s.addPhone}</Link>
@@ -166,6 +219,11 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                           <> <s>{formatPkr(l.compare_price_pkr as number)}</s> ({discount(l.price_pkr, l.compare_price_pkr)?.percent}% off)</>
                         )}
                       </p>
+                      {stats[l.id] && (
+                        <p className="m-0 text-xs text-muted">
+                          {fmt(s.phoneStats, { views: stats[l.id].view, wa: stats[l.id].whatsapp_click, calls: stats[l.id].call_click })}
+                        </p>
+                      )}
                       <div className="mt-1">
                         <Badge tone={l.status === "active" ? "brand" : "dark"}>
                           {l.status === "draft" ? s.statusDraft : t.status[l.status as "active" | "reserved" | "sold"]}

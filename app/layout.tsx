@@ -6,7 +6,10 @@ import { hasSupabase } from "@/lib/supabase";
 import { t } from "@/lib/strings";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+  ),
   title: { default: t.meta.title, template: "%s | PhoneChowk" },
   description: t.meta.description,
   icons: { icon: "/favicon.svg", apple: "/favicon-180-apple-touch.png" },
