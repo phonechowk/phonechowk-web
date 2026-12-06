@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import InstallApp from "./InstallApp";
 import { t } from "@/lib/strings";
 
 export default async function Footer() {
@@ -16,6 +17,7 @@ export default async function Footer() {
           <a className="text-ink underline" href={signedIn ? "/shop" : "/shop/login"}>{signedIn ? t.nav.myShop : t.nav.shopLogin}</a>
         </p>
         <p className="my-1.5">&copy; {new Date().getFullYear()} {t.footer.copyright}</p>
+        <InstallApp />
       </div>
     </footer>
   );
