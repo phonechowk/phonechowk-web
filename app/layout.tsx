@@ -26,7 +26,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FF8A3D",
+  // The phone's top bar (and bottom bar in the installed app) takes the page colour, light or dark.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#14181f" },
+  ],
   width: "device-width",
   initialScale: 1,
 };

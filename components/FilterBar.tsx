@@ -67,7 +67,7 @@ export default function FilterBar({
   return (
     <section aria-label={t.browse.filters} className="mb-6">
       {cities.length > 1 && (
-        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           <p className="m-0 min-h-12 content-center text-sm text-muted">
             {t.location.showing} <strong className="text-ink">{city?.name ?? t.location.allCities}</strong>
           </p>

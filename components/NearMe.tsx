@@ -81,14 +81,14 @@ export default function NearMe({ cities, current }: { cities: C[]; current?: str
   const allValue = near.map((n) => n.slug).join(",");
 
   return (
-    <div className="min-w-0 max-w-full">
+    <>
       <button type="button" onClick={go} disabled={busy} className="btn-ghost !min-h-12 !px-4 !text-sm">
         <span aria-hidden="true" className="mr-2">&#9906;</span>
         {t.location.nearMe}
       </button>
-      {msg && <p role="status" className="m-0 mt-2 text-sm text-muted">{msg}</p>}
+      {msg && <p role="status" className="m-0 basis-full text-sm text-muted">{msg}</p>}
       {near.length >= 2 && (
-        <nav aria-label={t.location.nearbyTitle} className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+        <nav aria-label={t.location.nearbyTitle} className="no-scrollbar flex basis-full gap-2 overflow-x-auto">
           <Pill href={hrefFor(allValue)} selected={current === allValue}>{t.location.allNearby}</Pill>
           {near.map((n) => (
             <Pill key={n.slug} href={hrefFor(n.slug)} selected={current === n.slug}>
@@ -97,6 +97,6 @@ export default function NearMe({ cities, current }: { cities: C[]; current?: str
           ))}
         </nav>
       )}
-    </div>
+    </>
   );
 }
