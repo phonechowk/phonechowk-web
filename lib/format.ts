@@ -43,3 +43,24 @@ export function safeUrl(u?: string | null): string | null {
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// A phone not confirmed for this many days is hidden from buyers until the shop taps "Still available".
+export const EXPIRY_DAYS = 30;
+
+// "09:00" -> "9:00 AM"
+export function fmtTime(hhmm: string): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
+// Opening hours and "open now" in Pakistan time (UTC+5, no daylight saving).
+export function shopHours(opens: string | null, closes: string | null, off: number | null, now = new Date()) {
+  if (!opens || !closes) return null;
+  const pk = new Date(now.getTime() + 5 * 3600000);
+  const mins = pk.getUTCHours() * 60 + pk.getUTCMinutes();
+  const toMin = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5));
+  const a = toMin(opens);
+  const b = toMin(closes);
+  const inside = a < b ? mins >= a && mins < b : mins >= a || mins < b; // closing after midnight
+  return { from: fmtTime(opens), to: fmtTime(closes), off, openNow: off !== null && pk.getUTCDay() === off ? false : inside };
+}

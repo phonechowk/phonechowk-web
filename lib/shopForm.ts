@@ -157,3 +157,50 @@ export async function readImages(fd: FormData, field: string, maxBytes: number):
   }
   return out;
 }
+
+export type ProfileInput = {
+  phone: string;
+  whatsapp: string | null;
+  area: string;
+  address: string | null;
+  mapsUrl: string | null;
+  about: string | null;
+  opensAt: string | null;
+  closesAt: string | null;
+  weeklyOff: number | null;
+};
+
+const HHMM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+
+// The fields an approved shop may change itself. Name, city and documents are checked by the admin, so they are not here.
+export function parseProfileForm(fd: FormData): Parsed<ProfileInput> {
+  const phone = cleanMobile(fd.get("phone"));
+  const waRaw = cleanMobile(fd.get("whatsapp"));
+  const area = text(fd.get("area"), 60);
+  const address = text(fd.get("address"), 200);
+  const mapsRaw = text(fd.get("maps_url"), 300);
+  const about = multiline(fd.get("about"), 300);
+  const opens = String(fd.get("opens_at") ?? "").trim();
+  const closes = String(fd.get("closes_at") ?? "").trim();
+  const offRaw = String(fd.get("weekly_off") ?? "").trim();
+  const bad = (error: string) => ({ ok: false as const, error });
+  if (!PK_MOBILE.test(phone)) return bad("shop_phone");
+  if (waRaw && !PK_MOBILE.test(waRaw)) return bad("shop_whatsapp");
+  if (area.length < 2) return bad("shop_area");
+  if (mapsRaw && !safeUrl(mapsRaw)) return bad("shop_maps");
+  if ((opens && !HHMM.test(opens)) || (closes && !HHMM.test(closes)) || Boolean(opens) !== Boolean(closes)) return bad("profile_hours");
+  return {
+    ok: true,
+    value: {
+      phone,
+      whatsapp: waRaw || null,
+      area,
+      address: address || null,
+      mapsUrl: mapsRaw ? safeUrl(mapsRaw) : null,
+      about: about || null,
+      opensAt: opens || null,
+      closesAt: closes || null,
+      weeklyOff: intIn(offRaw, 0, 6),
+    },
+  };
+}

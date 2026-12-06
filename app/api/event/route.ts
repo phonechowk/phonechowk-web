@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { UUID_RE } from "@/lib/format";
+import { ipHash } from "@/lib/clientHash";
 import { getSupabase } from "@/lib/supabase";
 
 const TYPES = ["view", "whatsapp_click", "call_click"] as const;
@@ -24,19 +25,8 @@ export async function POST(req: Request) {
   const sb = getSupabase();
   if (!sb) return noContent(); // demo mode: nothing to record
 
-  const { data: listing } = await sb
-    .from("listings")
-    .select("id, shop_id")
-    .eq("id", listingId)
-    .in("status", ["active", "reserved"])
-    .maybeSingle();
-  if (!listing) return noContent();
-
-  const { error } = await sb.from("listing_events").insert({
-    listing_id: listing.id,
-    shop_id: listing.shop_id,
-    type,
-  });
-  if (error) console.error("event insert failed:", error.message);
+  // The database function dedupes (one view per visitor per 30 minutes) and rate-limits.
+  const { error } = await sb.rpc("track_event", { _listing: listingId, _type: type, _ip: ipHash(req.headers) });
+  if (error) console.error("event failed:", error.message);
   return noContent();
 }

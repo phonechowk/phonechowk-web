@@ -12,6 +12,7 @@ import {
   MAX_LISTING_PHOTO_BYTES,
   MAX_PHOTOS,
   parseListingForm,
+  parseProfileForm,
   parseShopForm,
   readImages,
   type CheckedImage,
@@ -151,6 +152,62 @@ export async function saveShop(formData: FormData) {
   done("/shop", "ok", shop ? "saved" : "submitted");
 }
 
+// An approved shop edits its own public details: contact, area, about text, logo and opening hours.
+export async function saveProfile(formData: FormData) {
+  const { supabase, shop } = await requireApprovedShop();
+  const parsed = parseProfileForm(formData);
+  if (!parsed.ok) done("/shop/profile", "err", parsed.error);
+  const v = parsed.value;
+
+  const logos = await readImages(formData, "logo", MAX_LISTING_PHOTO_BYTES);
+  if (!logos || logos.length > 1) done("/shop/profile", "err", "logo_bad");
+  const { data: cur } = await supabase.from("shops").select("logo_path,slug").eq("id", shop.id).maybeSingle();
+  const oldLogo = (cur?.logo_path as string | null) ?? null;
+
+  let logoPath: string | null | undefined; // undefined = leave as it is
+  if (logos[0]) {
+    const path = `${shop.id}/logo-${randomUUID()}.${logos[0].ext}`;
+    const failed = await uploadTo(supabase, "listing-images", path, logos[0]);
+    if (failed) done("/shop/profile", "err", "logo_upload", failed);
+    logoPath = path;
+  } else if (formData.getAll("remove_logo").length > 0) {
+    logoPath = null;
+  }
+
+  const patch: Record<string, unknown> = {
+    phone: v.phone,
+    whatsapp: v.whatsapp,
+    area: v.area,
+    address: v.address,
+    maps_url: v.mapsUrl,
+    about: v.about,
+    opens_at: v.opensAt,
+    closes_at: v.closesAt,
+    weekly_off: v.opensAt ? v.weeklyOff : null,
+  };
+  if (logoPath !== undefined) patch.logo_path = logoPath;
+  const { error } = await supabase.from("shops").update(patch).eq("id", shop.id);
+  if (error) done("/shop/profile", "err", "save_shop", error.message);
+  if (logoPath !== undefined && oldLogo) await supabase.storage.from("listing-images").remove([oldLogo]);
+  if (cur?.slug) revalidatePath(`/shops/${cur.slug}`);
+  done("/shop/profile", "ok", "saved");
+}
+
+// "Still available": the shop confirms the phone is still for sale, which keeps it visible for 30 more days.
+export async function confirmListing(formData: FormData) {
+  const { supabase, shop } = await requireApprovedShop();
+  const id = String(formData.get("id") ?? "");
+  if (!UUID_RE.test(id)) redirect("/shop");
+  const { error } = await supabase
+    .from("listings")
+    .update({ last_confirmed_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("shop_id", shop.id);
+  if (error) done("/shop", "err", "failed");
+  revalidatePath(`/phones/${id}`);
+  done("/shop", "ok", "confirmed");
+}
+
 // ---- phones ---------------------------------------------------------------------------------
 
 async function saveImei(supabase: Supa, listingId: string, imei: string | null) {
@@ -209,7 +266,7 @@ export async function createListing(formData: FormData) {
   }
   if (uploaded < images.length) done(`/shop/phones/${id}`, "err", "upload_failed", upErr);
 
-  if (publish) await supabase.from("listings").update({ status: "active" }).eq("id", id);
+  if (publish) await supabase.from("listings").update({ status: "active", last_confirmed_at: new Date().toISOString() }).eq("id", id);
   done("/shop", "ok", publish ? "published" : "draft_saved");
 }
 
@@ -265,6 +322,7 @@ export async function updateListing(formData: FormData) {
     accessories: input.accessories,
     warranty_note: input.warranty,
     description: input.description,
+    last_confirmed_at: new Date().toISOString(),
   };
   if (publish && current.status === "draft") patch.status = "active";
   const { error } = await supabase.from("listings").update(patch).eq("id", id).eq("shop_id", shop.id);
@@ -294,6 +352,7 @@ export async function setListingStatus(formData: FormData) {
     .from("listings")
     .update({
       status,
+      last_confirmed_at: now,
       reserved_at: status === "reserved" ? now : null,
       sold_at: status === "sold" ? now : null,
     })

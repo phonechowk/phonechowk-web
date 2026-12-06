@@ -1,10 +1,12 @@
 "use server";
 
+import { headers } from "next/headers";
+import { ipHash } from "@/lib/clientHash";
 import { UUID_RE } from "@/lib/format";
 import { createSessionClient } from "@/lib/session";
 import { hasSupabase } from "@/lib/supabase";
 
-export type ReportState = { ok: boolean; err?: "bad" | "failed" };
+export type ReportState = { ok: boolean; err?: "bad" | "failed" | "limit" };
 
 const REASONS = ["scam", "wrong_info", "sold", "photos", "other"];
 
@@ -18,15 +20,18 @@ export async function reportListing(_prev: ReportState, formData: FormData): Pro
   if (!UUID_RE.test(id) || !REASONS.includes(reason)) return { ok: false, err: "bad" };
   if (!hasSupabase) return { ok: true }; // demo mode: nothing to save
   const supabase = await createSessionClient();
-  const { error } = await supabase.from("reports").insert({
-    listing_id: id,
-    reason,
-    details: details || null,
-    contact: contact || null,
+  const { data, error } = await supabase.rpc("submit_report", {
+    _listing: id,
+    _reason: reason,
+    _details: details || null,
+    _contact: contact || null,
+    _ip: ipHash(await headers()),
   });
   if (error) {
     console.error(`[report] failed: ${error.message.slice(0, 120)}`);
     return { ok: false, err: "failed" };
   }
+  if (data === "limit") return { ok: false, err: "limit" };
+  if (data !== "ok") return { ok: false, err: "bad" };
   return { ok: true };
 }

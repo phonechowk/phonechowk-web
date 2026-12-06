@@ -38,7 +38,7 @@ export default function ReportListing({ id }: { id: string }) {
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
               {state.err && (
                 <p role="alert" className="m-0 rounded-xl border border-line bg-surface p-3 text-sm font-semibold">
-                  {state.err === "bad" ? "Please choose a reason." : "Could not send. Please try again."}
+                  {state.err === "bad" ? "Please choose a reason." : state.err === "limit" ? "Too many reports from this phone. Please try again later." : "Could not send. Please try again."}
                 </p>
               )}
               <SelectField

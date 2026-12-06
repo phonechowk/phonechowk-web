@@ -1,9 +1,12 @@
 import { getSupabase, hasSupabase, listingImageUrl } from "./supabase";
+import { EXPIRY_DAYS } from "./format";
 import { SEED_BRANDS, SEED_CITIES, SEED_LISTINGS } from "./seed";
 import { dbLike, matchesAll, words } from "./search";
 import type { Brand, City, Filters, Listing, ListingStatus, Pta, ShopProfile } from "./types";
 
 const PUBLIC_STATUSES: ListingStatus[] = ["active", "reserved", "sold"];
+// Live phones not confirmed for EXPIRY_DAYS are hidden from buyers. Sold phones stay as a record.
+const freshRule = () => `status.eq.sold,last_confirmed_at.gte.${new Date(Date.now() - EXPIRY_DAYS * 86400000).toISOString()}`;
 const PAGE_LIMIT = 60;
 
 // Note: IMEI is deliberately not selected anywhere. It is private (shop and admin only).
@@ -118,7 +121,7 @@ export async function getListings(
   }
 
   // Shops in a city that is switched OFF in admin are hidden from the public list.
-  let q = sb.from("listings").select(SELECT).in("status", PUBLIC_STATUSES).eq("shops.cities.is_active", true);
+  let q = sb.from("listings").select(SELECT).in("status", PUBLIC_STATUSES).or(freshRule()).eq("shops.cities.is_active", true);
   if (cityId !== undefined) q = q.eq("shops.city_id", cityId);
   // Every typed word must match the model or the brand name.
   if (f.q) {
@@ -165,11 +168,11 @@ export async function getShopProfile(slug: string): Promise<ShopProfile | null> 
   const sb = getSupabase();
   if (!sb) {
     const s = SEED_LISTINGS.find((l) => l.shop.slug === slug)?.shop;
-    return s ? { ...s, address: null, city: "Thatta", since: null } : null;
+    return s ? { ...s, address: null, city: "Thatta", since: null, about: null, logoUrl: null, opensAt: null, closesAt: null, weeklyOff: null } : null;
   }
   const { data, error } = await sb
     .from("shops")
-    .select("id, name, slug, area, address, phone, whatsapp, maps_url, approved_at, cities(name)")
+    .select("id, name, slug, area, address, phone, whatsapp, maps_url, approved_at, about, logo_path, opens_at, closes_at, weekly_off, cities(name)")
     .eq("slug", slug)
     .eq("status", "approved")
     .maybeSingle();
@@ -189,6 +192,11 @@ export async function getShopProfile(slug: string): Promise<ShopProfile | null> 
     whatsapp: data.whatsapp,
     mapsUrl: data.maps_url,
     since: data.approved_at,
+    about: data.about,
+    logoUrl: data.logo_path ? listingImageUrl(data.logo_path) : null,
+    opensAt: data.opens_at,
+    closesAt: data.closes_at,
+    weeklyOff: data.weekly_off,
   };
 }
 
@@ -200,6 +208,7 @@ export async function getShopListings(shopId: string): Promise<Listing[]> {
     .select(SELECT)
     .eq("shop_id", shopId)
     .in("status", PUBLIC_STATUSES)
+    .or(freshRule())
     .order("created_at", { ascending: false })
     .limit(PAGE_LIMIT);
   if (error) {
@@ -218,6 +227,7 @@ export async function getListing(id: string): Promise<Listing | null> {
     .select(SELECT)
     .eq("id", id)
     .in("status", PUBLIC_STATUSES)
+    .or(freshRule())
     .maybeSingle();
   if (error) {
     console.error("listing query failed:", error.message);

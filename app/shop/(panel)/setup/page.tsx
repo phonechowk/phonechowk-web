@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import FormNotice from "@/components/FormNotice";
 import SelectField from "@/components/SelectField";
 import Form from "@/components/Form";
@@ -12,6 +13,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export default async function SetupPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const { supabase, shop } = await getShopContext();
+  if (shop?.status === "approved") redirect("/shop/profile");
   const s = t.shop;
   const { data: cities } = await supabase.from("cities").select("id,name").eq("is_active", true).order("name");
   const { data: kyc } = shop

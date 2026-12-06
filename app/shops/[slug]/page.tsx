@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Badge from "@/components/Badge";
 import ListingCard from "@/components/ListingCard";
 import { getOrigin } from "@/lib/origin";
-import { safeUrl, telLink, waLink } from "@/lib/format";
+import { safeUrl, shopHours, telLink, waLink } from "@/lib/format";
 import { getShopListings, getShopProfile, hasSupabase } from "@/lib/listings";
 import { fmt, t } from "@/lib/strings";
 
@@ -35,6 +35,7 @@ export default async function ShopPage({ params }: { params: Params }) {
   const since = shop.since
     ? new Date(shop.since).toLocaleDateString("en-GB", { month: "long", year: "numeric" })
     : null;
+  const hours = shopHours(shop.opensAt, shop.closesAt, shop.weeklyOff);
   const place = [shop.area, shop.city].filter(Boolean).join(", ");
 
   return (
@@ -54,8 +55,26 @@ export default async function ShopPage({ params }: { params: Params }) {
           <Badge tone="brand">&#10003; {t.shopPage.verified}</Badge>
           {since && <span className="text-sm text-muted">{fmt(t.shopPage.since, { date: since })}</span>}
         </div>
-        <h1 className="m-0 text-3xl font-extrabold tracking-tight">{shop.name}</h1>
-        <p className="m-0 mt-1 text-muted">{place}</p>
+        <div className="flex items-center gap-3">
+          {shop.logoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shop.logoUrl} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl border border-line bg-soft object-cover" />
+          )}
+          <div className="min-w-0">
+            <h1 className="m-0 text-3xl font-extrabold leading-tight tracking-tight">{shop.name}</h1>
+            <p className="m-0 mt-1 text-muted">{place}</p>
+          </div>
+        </div>
+        {shop.about && <p className="m-0 mt-3 whitespace-pre-line">{shop.about}</p>}
+        {hours && (
+          <p className="m-0 mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <Badge tone={hours.openNow ? "brand" : "dark"}>{hours.openNow ? t.shopPage.openNow : t.shopPage.closedNow}</Badge>
+            <span className="text-muted">
+              {fmt(t.shopPage.hoursValue, { from: hours.from, to: hours.to })}
+              {hours.off !== null ? `. ${fmt(t.shopPage.closedOn, { day: t.shop.days[hours.off] })}` : ""}
+            </span>
+          </p>
+        )}
         {shop.address && (
           <p className="m-0 mt-1 text-sm text-muted">
             {t.shopPage.address}: <span className="text-ink">{shop.address}</span>

@@ -3,12 +3,12 @@ import Badge from "@/components/Badge";
 import FormNotice from "@/components/FormNotice";
 import DeletePhone from "@/components/DeletePhone";
 import SubmitButton from "@/components/SubmitButton";
-import { discount, formatPkr, ramText } from "@/lib/format";
+import { EXPIRY_DAYS, discount, formatPkr, ramText } from "@/lib/format";
 import { cleanQuery, matchesAll } from "@/lib/search";
 import { getShopContext } from "@/lib/shopSession";
 import { listingImageUrl } from "@/lib/supabase";
 import { fmt, t } from "@/lib/strings";
-import { deleteListing, setListingStatus } from "../actions";
+import { confirmListing, deleteListing, setListingStatus } from "../actions";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -20,6 +20,7 @@ type Row = {
   compare_price_pkr: number | null;
   ram_gb: number | null;
   ram_extra_gb: number | null;
+  last_confirmed_at: string;
   status: "draft" | "active" | "reserved" | "sold" | "removed";
   brands: { name: string } | null;
   listing_images: { path: string; position: number }[];
@@ -69,7 +70,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
   if (shop.status === "approved") {
     const { data } = await supabase
       .from("listings")
-      .select("id,model,storage_gb,ram_gb,ram_extra_gb,price_pkr,compare_price_pkr,status,brands(name),listing_images(path,position)")
+      .select("id,model,storage_gb,ram_gb,ram_extra_gb,price_pkr,compare_price_pkr,last_confirmed_at,status,brands(name),listing_images(path,position)")
       .eq("shop_id", shop.id)
       .neq("status", "removed")
       .order("created_at", { ascending: false });
@@ -207,8 +208,19 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                   l.storage_gb ? fmt(t.filters.storageOption, { n: l.storage_gb }) : "",
                 ].filter(Boolean).join(" · ");
                 // One main button per phone (what a shop does next). Everything else is under "More".
-                const main =
-                  l.status === "draft" ? status("active", s.publishNow, false)
+                const live = l.status === "active" || l.status === "reserved";
+                const daysLeft = EXPIRY_DAYS - Math.floor((Date.now() - new Date(l.last_confirmed_at).getTime()) / 86400000);
+                const expired = live && daysLeft <= 0;
+                const needsConfirm = live && daysLeft <= 5;
+                const stillAvailable = (
+                  <form action={confirmListing}>
+                    <input type="hidden" name="id" value={l.id} />
+                    <SubmitButton pendingText={s.saving} className="btn w-full !px-3 !text-sm">{s.stillAvailable}</SubmitButton>
+                  </form>
+                );
+                // One main button per phone (what a shop does next). Everything else is under "More".
+                const main = needsConfirm ? stillAvailable
+                  : l.status === "draft" ? status("active", s.publishNow, false)
                   : l.status === "active" ? status("sold", s.markSold, false)
                   : status("active", s.markAvailable, false);
                 return (
@@ -223,8 +235,8 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <p className="m-0 min-w-0 truncate font-bold">{name}</p>
-                          <Badge tone={l.status === "active" ? "brand" : "dark"}>
-                            {l.status === "draft" ? s.statusDraft : t.status[l.status as "active" | "reserved" | "sold"]}
+                          <Badge tone={l.status === "active" && !expired ? "brand" : "dark"}>
+                            {expired ? s.statusExpired : l.status === "draft" ? s.statusDraft : t.status[l.status as "active" | "reserved" | "sold"]}
                           </Badge>
                         </div>
                         {specs && <p className="m-0 text-sm text-muted">{specs}</p>}
@@ -245,6 +257,10 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                       </div>
                     </div>
 
+                    {needsConfirm && (
+                      <p className="m-0 mt-2 text-xs font-semibold">{expired ? s.expiredNote : fmt(s.expiresSoon, { n: daysLeft })}</p>
+                    )}
+
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       <Link href={`/shop/phones/${l.id}`} className="btn-ghost w-full !px-3 !text-sm">{s.editPhone}</Link>
                       {main}
@@ -257,7 +273,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                       <div className="mt-1 grid gap-2 border-t border-line pt-3">
                         <Link href={`/shop/phones/new?from=${l.id}`} className="btn-ghost w-full !px-3 !text-sm">{s.duplicate}</Link>
                         {l.status === "active" && status("reserved", s.markReserved)}
-                        {l.status === "reserved" && status("sold", s.markSold)}
+                        {live && (l.status === "reserved" || needsConfirm) && status("sold", s.markSold)}
                         {l.status !== "draft" && status("draft", s.hide)}
                         <DeletePhone
                           id={l.id}

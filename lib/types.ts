@@ -46,6 +46,11 @@ export interface ShopProfile {
   whatsapp: string | null;
   mapsUrl: string | null;
   since: string | null; // when the shop was approved
+  about: string | null;
+  logoUrl: string | null;
+  opensAt: string | null;
+  closesAt: string | null;
+  weeklyOff: number | null;
 }
 
 export interface Brand {
