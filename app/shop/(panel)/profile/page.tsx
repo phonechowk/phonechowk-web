@@ -39,11 +39,13 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
       <Form action={saveProfile} className="grid gap-4">
         <fieldset className="m-0 border-0 p-0">
           <legend className="label">{s.logo}</legend>
+          <p className="m-0 mb-2 text-sm text-muted">{s.logoHint}</p>
           <ImagePicker
             name="logo"
             max={1}
             maxEdge={600}
             maxBytes={150_000}
+            square
             removeName="remove_logo"
             existing={e.logo_path ? [{ id: "logo", url: listingImageUrl(e.logo_path) }] : []}
           />

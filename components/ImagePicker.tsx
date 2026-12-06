@@ -10,18 +10,24 @@ import { fmt, t } from "@/lib/strings";
 
 type Existing = { id: string; url: string };
 
-async function shrink(file: File, maxEdge: number, maxBytes: number): Promise<File> {
+async function shrink(file: File, maxEdge: number, maxBytes: number, square = false): Promise<File> {
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
-    const w = Math.max(1, Math.round(bmp.width * scale));
-    const h = Math.max(1, Math.round(bmp.height * scale));
+    // Square mode (logos): cut the biggest centered square out of the photo first.
+    const side = Math.min(bmp.width, bmp.height);
+    const sx = square ? Math.floor((bmp.width - side) / 2) : 0;
+    const sy = square ? Math.floor((bmp.height - side) / 2) : 0;
+    const sw = square ? side : bmp.width;
+    const sh = square ? side : bmp.height;
+    const scale = Math.min(1, maxEdge / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * scale));
+    const h = Math.max(1, Math.round(sh * scale));
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
-    ctx.drawImage(bmp, 0, 0, w, h);
+    ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h);
     bmp.close();
     let quality = 0.8;
     let blob: Blob | null = null;
@@ -46,6 +52,7 @@ export default function ImagePicker({
   removeName = "remove",
   required = false,
   errorText,
+  square = false,
 }: {
   name: string; // the form field name for new photos
   max: number;
@@ -55,6 +62,7 @@ export default function ImagePicker({
   removeName?: string; // checkbox field name for photos to delete
   required?: boolean;
   errorText?: string; // shown under the picker if a photo is missing
+  square?: boolean; // crop every photo to a centered square (for logos)
 }) {
   const fileRef = useRef<HTMLInputElement>(null); // the real field that posts with the form
   const rootRef = useRef<HTMLDivElement>(null);
@@ -101,7 +109,7 @@ export default function ImagePicker({
     busyRef.current = true;
     setBusy(true);
     const small: File[] = [];
-    for (const f of picked) small.push(await shrink(f, maxEdge, maxBytes));
+    for (const f of picked) small.push(await shrink(f, maxEdge, maxBytes, square));
     setFiles((cur) => [...cur, ...small].slice(0, max - kept));
     busyRef.current = false;
     setBusy(false);

@@ -46,7 +46,7 @@ export default async function AdminShop({ params, searchParams }: { params: Para
       <Link href="/admin/shops" className="font-semibold text-link underline">&larr; All shops</Link>
       <h1 className="m-0 mt-3 text-3xl font-extrabold tracking-tight">{shop.name}</h1>
       <p className="m-0 mt-1 text-muted">Status: <strong className="text-ink">{shop.status}</strong>{shop.rejection_reason ? ` (${shop.rejection_reason})` : ""}</p>
-      {sp.ok && <p role="status" className="mt-3 rounded-xl border border-line bg-surface p-3 font-semibold">Done. Shop is now: {String(sp.ok)}</p>}
+      {sp.ok && <p role="status" className="mt-3 rounded-xl border border-line bg-surface p-3 font-semibold">{sp.ok === "edited" ? "Details saved." : `Done. Shop is now: ${String(sp.ok)}`}</p>}
       {sp.err && (
         <div role="alert" className="mt-3 rounded-xl border border-line bg-surface p-3">
           <p className="m-0 font-semibold">{sp.err === "bad_request" ? "The button sent something unexpected. Please try again." : "The change could not be saved."}</p>
@@ -64,6 +64,7 @@ export default async function AdminShop({ params, searchParams }: { params: Para
           <div key={k} className="flex justify-between gap-4 px-4 py-3"><dt className="text-muted">{k}</dt><dd className="m-0 text-right font-semibold">{v}</dd></div>
         ))}
       </dl>
+      <p className="mt-3"><Link href={`/admin/shops/${shop.id}/edit`} className="btn-ghost">Edit details and documents</Link></p>
       <p className="mt-3 flex flex-wrap gap-4">
         <a className="font-semibold text-link underline" href={waLink(contact, `Hi ${shop.name}, this is PhoneChowk about your shop.`)} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>
         {maps && <a className="font-semibold text-link underline" href={maps} target="_blank" rel="noopener noreferrer">Open map link</a>}

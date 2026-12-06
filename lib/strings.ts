@@ -171,6 +171,7 @@ export const en = {
     about: "About your shop (optional)",
     aboutHint: "For example: Buying and selling used phones in Thatta since 2015.",
     logo: "Shop logo or photo (optional)",
+    logoHint: "A square photo works best. If yours is not square, we cut the middle square out of it.",
     hours: "Opening hours (optional)",
     opens: "Opens",
     closes: "Closes",
