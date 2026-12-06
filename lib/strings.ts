@@ -169,6 +169,10 @@ export const en = {
     required: "Please fill in this field.",
     invalid: "Please check this value.",
     range: "This number is not in the allowed range.",
+    unsavedTitle: "Leave without saving?",
+    unsavedBody: "You have changes that are not saved yet. If you leave now, they will be lost.",
+    unsavedStay: "Stay and keep editing",
+    unsavedLeave: "Leave without saving",
   },
   shop: {
     statsTitle: "Last 7 days",

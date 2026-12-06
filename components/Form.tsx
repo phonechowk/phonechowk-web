@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
+import UnsavedGuard from "@/components/UnsavedGuard";
 import { t } from "@/lib/strings";
 
 // A form that checks itself with PhoneChowk's own messages, instead of the grey browser bubble.
@@ -22,10 +23,12 @@ function clearOne(el: Element) {
 export default function Form({
   action,
   className,
+  warnUnsaved = false,
   children,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   className?: string;
+  warnUnsaved?: boolean; // ask "Leave without saving?" when there are unsaved changes
   children: React.ReactNode;
 }) {
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -69,6 +72,7 @@ export default function Form({
 
   return (
     <form action={action} noValidate onSubmit={onSubmit} onInput={onChange} onChange={onChange} className={className}>
+      {warnUnsaved && <UnsavedGuard />}
       {children}
     </form>
   );

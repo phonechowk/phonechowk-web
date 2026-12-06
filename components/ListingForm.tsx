@@ -51,7 +51,7 @@ export default function ListingForm({
   const notSet = { value: "", label: s.notSet };
   const src = listing ?? prefill; // where the starting values come from
   return (
-    <Form action={action} className="grid gap-5">
+    <Form action={action} warnUnsaved className="grid gap-5">
       {listing && <input type="hidden" name="id" value={listing.id} />}
 
       <div className="grid gap-4 sm:grid-cols-2">

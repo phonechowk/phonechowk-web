@@ -38,7 +38,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
       <FormNotice sp={sp} />
       {ok && <p role="status" className="mb-4 rounded-xl border border-line bg-surface p-4 font-semibold">{ok}</p>}
 
-      <Form action={saveProfile} className="grid gap-4">
+      <Form action={saveProfile} warnUnsaved className="grid gap-4">
         <fieldset className="m-0 border-0 p-0">
           <legend className="label">{s.logo}</legend>
           <p className="m-0 mb-2 text-sm text-muted">{s.logoHint}</p>

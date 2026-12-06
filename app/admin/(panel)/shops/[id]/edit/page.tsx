@@ -36,7 +36,7 @@ export default async function AdminEditShop({ params, searchParams }: { params: 
       <p className="mb-5 mt-2 text-muted">Changes go live on the shop page right away. The shop link stays the same, even if you change the name.</p>
       <FormNotice sp={sp} />
 
-      <Form action={adminSaveShop} className="grid gap-4">
+      <Form action={adminSaveShop} warnUnsaved className="grid gap-4">
         <input type="hidden" name="id" value={shop.id} />
         <div>
           <label className="label" htmlFor="name">{s.shopName}</label>

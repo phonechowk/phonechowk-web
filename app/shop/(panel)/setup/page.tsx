@@ -26,7 +26,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Search
       <p className="mb-5 mt-2 text-muted">{shop ? s.profileSub : s.noShopBody}</p>
       <FormNotice sp={sp} />
 
-      <Form action={saveShop} className="grid gap-4">
+      <Form action={saveShop} warnUnsaved className="grid gap-4">
         <div>
           <label className="label" htmlFor="name">{s.shopName}</label>
           <input id="name" name="name" required minLength={2} maxLength={60} data-error={s.errors.shop_name} defaultValue={shop?.name} className="field" />
