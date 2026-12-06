@@ -7,10 +7,11 @@ import { getServiceClient } from "@/lib/supabaseAdmin";
 
 export type LoginState = {
   ok: boolean;
-  mode?: "create" | "reset";
+  mode?: "create" | "reset" | "logout";
+  loggedOut?: boolean;
   email?: string;
   password?: string;
-  err?: "nokey" | "bad_email" | "short_password" | "exists" | "notfound" | "is_admin" | "failed";
+  err?: "nokey" | "bad_email" | "short_password" | "exists" | "nosql" | "notfound" | "is_admin" | "failed";
 };
 
 // No look-alike characters (0/O, 1/l/I), so a password typed from WhatsApp is easy to read.
@@ -35,12 +36,13 @@ async function requireAdmin() {
 // The password is shown to the admin once and is never saved or logged by us.
 export async function shopLogin(_prev: LoginState, formData: FormData): Promise<LoginState> {
   await requireAdmin();
-  const mode = String(formData.get("mode")) === "reset" ? "reset" : "create";
+  const m = String(formData.get("mode"));
+  const mode = m === "reset" ? "reset" : m === "logout" ? "logout" : "create";
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const typed = String(formData.get("password") ?? "");
+  const typed = mode === "logout" ? "" : String(formData.get("password") ?? "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return { ok: false, mode, err: "bad_email" };
   if (typed && typed.length < 8) return { ok: false, mode, err: "short_password" };
-  const password = typed || makePassword();
+  const password = mode === "logout" ? "" : typed || makePassword();
 
   const admin = getServiceClient();
   if (!admin) return { ok: false, mode, err: "nokey" };
@@ -55,7 +57,7 @@ export async function shopLogin(_prev: LoginState, formData: FormData): Promise<
     return { ok: true, mode, email, password };
   }
 
-  // reset: find the user by email
+  // reset / logout: find the user by email
   let userId: string | null = null;
   for (let page = 1; page <= 10 && !userId; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
@@ -64,13 +66,25 @@ export async function shopLogin(_prev: LoginState, formData: FormData): Promise<
     if (data.users.length < 200) break;
   }
   if (!userId) return { ok: false, mode, err: "notfound" };
-  // Admin accounts are never reset from here.
+  // Admin accounts are never touched from here.
   const { data: adm } = await admin.from("admin_users").select("user_id").eq("user_id", userId).maybeSingle();
   if (adm) return { ok: false, mode, err: "is_admin" };
-  const { error } = await admin.auth.admin.updateUserById(userId, { password });
-  if (error) {
-    console.error(`[admin] reset password failed: ${error.message.slice(0, 120)}`);
-    return { ok: false, mode, err: "failed" };
+
+  if (mode === "reset") {
+    const { error } = await admin.auth.admin.updateUserById(userId, { password });
+    if (error) {
+      console.error(`[admin] reset password failed: ${error.message.slice(0, 120)}`);
+      return { ok: false, mode, err: "failed" };
+    }
   }
-  return { ok: true, mode, email, password };
+  // Sign the shopkeeper out of every device (always for "logout", by tick box for "reset").
+  let loggedOut = false;
+  if (mode === "logout" || formData.get("logout_all") === "on") {
+    const { error } = await admin.rpc("revoke_user_sessions", { target: userId });
+    if (error) {
+      console.error(`[admin] revoke sessions failed: ${error.message.slice(0, 120)}`);
+      if (mode === "logout") return { ok: false, mode, err: /function|schema cache/i.test(error.message) ? "nosql" : "failed" };
+    } else loggedOut = true;
+  }
+  return { ok: true, mode, email, password, loggedOut };
 }
