@@ -20,9 +20,8 @@ function setup() {
 
 const subscribe = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb); }; };
 const DISMISS_KEY = "pc-install-dismissed";
-const DISMISS_DAYS = 14;
 
-// variant "banner": slim bar at the top of the phones page, phones only, can be closed (comes back after 14 days).
+// variant "banner": slim bar at the top of the phones page, phones only, can be closed (then shrinks to a small "Install app" line that stays).
 // variant "footer": small backup button in the footer.
 // Hidden when the site already runs as an installed app.
 export default function InstallApp({ variant = "footer" }: { variant?: "banner" | "footer" }) {
@@ -38,15 +37,13 @@ export default function InstallApp({ variant = "footer" }: { variant?: "banner" 
     setInstalled(standalone);
     setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
     try {
-      const at = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
-      setDismissed(Boolean(at) && Date.now() - at < DISMISS_DAYS * 86400000);
+      setDismissed(Boolean(localStorage.getItem(DISMISS_KEY)));
     } catch {
       setDismissed(false);
     }
   }, []);
 
   if (installed || (!prompt && !ios)) return null;
-  if (variant === "banner" && dismissed) return null;
 
   async function install() {
     if (prompt) { await prompt.prompt(); deferred = null; emit(); }
@@ -57,14 +54,33 @@ export default function InstallApp({ variant = "footer" }: { variant?: "banner" 
     setDismissed(true);
   }
 
+  if (variant === "banner" && dismissed) {
+    return (
+      <div className="mb-2 sm:hidden">
+        <button type="button" onClick={install} className="inline-flex min-h-12 items-center gap-2 bg-transparent p-0 text-sm font-semibold text-link underline">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
+          Install app
+        </button>
+        {help && <p role="status" className="m-0 text-sm text-muted">On iPhone: tap the Share button in Safari, then &ldquo;Add to Home Screen&rdquo;.</p>}
+      </div>
+    );
+  }
+
   if (variant === "banner") {
     return (
-      <div role="region" aria-label="Install app" className="mb-4 rounded-2xl border border-line bg-soft p-3 sm:hidden">
+      <div role="region" aria-label="Install app" className="relative mb-4 rounded-2xl border border-line bg-soft p-3 sm:hidden">
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close"
+          className="absolute -right-2 -top-2 inline-flex h-7 w-7 items-center justify-center rounded-full border border-line bg-bg text-base leading-none text-muted before:absolute before:-inset-3 before:content-['']"
+        >
+          &times;
+        </button>
         <div className="flex items-center gap-3">
           <img src="/icon-192.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl" />
           <p className="m-0 min-w-0 flex-1 text-sm font-bold leading-snug">Get the PhoneChowk app on your phone</p>
-          <button type="button" onClick={install} className="btn shrink-0 !min-h-12 !px-4 !text-sm">Install</button>
-          <button type="button" onClick={close} aria-label="Close" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl text-muted">&times;</button>
+          <button type="button" onClick={install} className="btn shrink-0 !min-h-12 !px-5 !text-sm">Install</button>
         </div>
         {help && <p role="status" className="m-0 mt-2 text-sm text-muted">On iPhone: tap the Share button in Safari, then &ldquo;Add to Home Screen&rdquo;.</p>}
       </div>
