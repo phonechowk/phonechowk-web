@@ -18,7 +18,7 @@ export const en = {
     loading: "Loading your saved phones...",
     error: "Could not load your saved phones. Please try again.",
     empty: "No saved phones yet.",
-    emptyHint: "Tap the heart on a phone to keep it here.",
+    emptyHint: "Tap the bookmark on a phone to keep it here.",
     gone: "{n} saved phone(s) were sold or removed, so we took them off your list.",
   },
   nav: {
