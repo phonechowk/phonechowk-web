@@ -1,3 +1,4 @@
+import SearchButton from "@/components/SearchButton";
 import Link from "next/link";
 import RemoveListing from "@/components/RemoveListing";
 import SubmitButton from "@/components/SubmitButton";
@@ -44,7 +45,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Se
       <form action="/admin/listings" method="get" role="search" className="mt-4 flex gap-2">
         <label htmlFor="l-q" className="sr-only">Search phones</label>
         <input id="l-q" type="search" name="q" defaultValue={q ?? ""} maxLength={40} placeholder="Search by phone model" className="field min-w-0 flex-1" />
-        <button type="submit" className="btn shrink-0 !px-5">Search</button>
+        <SearchButton />
       </form>
       {q && <p className="m-0 mt-2 text-sm text-muted">Showing phones matching &ldquo;{q}&rdquo; in every status. <Link href="/admin/listings" className="font-semibold text-link underline">Clear search</Link></p>}
       <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto">

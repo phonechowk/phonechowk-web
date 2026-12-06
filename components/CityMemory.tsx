@@ -12,11 +12,11 @@ export default function CityMemory({ current, valid }: { current?: string; valid
   useEffect(() => {
     try {
       if (current) {
-        if (current === "all" || valid.includes(current)) localStorage.setItem("pc-city", current);
+        if (current === "all" || current.split(",").every((s) => valid.includes(s))) localStorage.setItem("pc-city", current);
         return;
       }
       const saved = localStorage.getItem("pc-city");
-      if (saved && saved !== "all" && valid.includes(saved)) {
+      if (saved && saved !== "all" && saved.split(",").every((s) => valid.includes(s))) {
         const params = new URLSearchParams(window.location.search);
         params.set("city", saved);
         router.replace(`/phones?${params.toString()}`);

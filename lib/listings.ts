@@ -93,14 +93,14 @@ export async function getCities(): Promise<City[]> {
 
 export async function getListings(
   f: Filters,
-  cityId?: number,
+  cityIds?: number[],
 ): Promise<{ rows: Listing[]; failed: boolean }> {
   const sb = getSupabase();
 
   if (!sb) {
     let rows = SEED_LISTINGS.filter(
       (l) =>
-        (cityId === undefined || cityId === SEED_CITIES[0].id) &&
+        (cityIds === undefined || cityIds.includes(SEED_CITIES[0].id)) &&
         (!f.q || matchesAll(`${l.brand} ${l.model} ${l.color ?? ""} ${l.storageGb ?? ""}gb ${l.ramGb ?? ""}gb ${l.ramGb ?? ""}+${l.ramExtraGb ?? ""}`, f.q)) &&
         (!f.brand || l.brandSlug === f.brand) &&
         (f.min === undefined || l.pricePkr >= f.min) &&
@@ -122,7 +122,7 @@ export async function getListings(
 
   // Shops in a city that is switched OFF in admin are hidden from the public list.
   let q = sb.from("listings").select(SELECT).in("status", PUBLIC_STATUSES).or(freshRule()).eq("shops.cities.is_active", true);
-  if (cityId !== undefined) q = q.eq("shops.city_id", cityId);
+  if (cityIds !== undefined) q = q.in("shops.city_id", cityIds);
   // Every typed word must match the model or the brand name.
   if (f.q) {
     for (const w of words(f.q)) {

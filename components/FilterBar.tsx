@@ -3,6 +3,7 @@ import Dropdown from "./Dropdown";
 import Option from "./Option";
 import NearMe from "./NearMe";
 import Pill from "./Pill";
+import SearchButton from "./SearchButton";
 import { CITY_COORDS } from "@/lib/pk-cities";
 import {
   CONDITION_OPTIONS,
@@ -12,6 +13,7 @@ import {
   SORT_VALUES,
   STORAGE_OPTIONS,
   buildHref,
+  citySlugs,
 } from "@/lib/filters";
 import { formatPkr } from "@/lib/format";
 import { fmt, t } from "@/lib/strings";
@@ -34,7 +36,8 @@ export default function FilterBar({
   cities: City[];
   f: Filters;
 }) {
-  const city = cities.find((c) => c.slug === f.city);
+  const pickedCities = cities.filter((c) => citySlugs(f.city).includes(c.slug));
+  const city = pickedCities.length > 0 ? { name: pickedCities.map((c) => c.name).join(", ") } : undefined;
   const brand = brands.find((b) => b.slug === f.brand);
   const hasPrice = f.min !== undefined || f.max !== undefined;
 
@@ -68,14 +71,14 @@ export default function FilterBar({
           <p className="m-0 min-h-12 content-center text-sm text-muted">
             {t.location.showing} <strong className="text-ink">{city?.name ?? t.location.allCities}</strong>
           </p>
-          {located.length > 0 && <NearMe cities={located} />}
+          {located.length > 0 && <NearMe cities={located} current={f.city} />}
         </div>
       )}
       <form action="/phones" method="get" role="search" className="mb-3 flex gap-2">
         {keep.map(([k, v]) => v !== undefined && <input key={k} type="hidden" name={k} value={String(v)} />)}
         <label htmlFor="phone-search" className="sr-only">{t.browse.searchLabel}</label>
         <input id="phone-search" type="search" name="q" defaultValue={f.q ?? ""} maxLength={40} placeholder={t.browse.searchPlaceholder} className="field min-w-0 flex-1" />
-        <button type="submit" className="btn shrink-0 !px-5">{t.browse.searchButton}</button>
+        <SearchButton label={t.browse.searchButton} />
       </form>
       {/* Dropdown buttons: one scrolling line on phones, wrapping on bigger screens */}
       <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">

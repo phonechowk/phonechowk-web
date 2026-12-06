@@ -3,7 +3,7 @@ import CityMemory from "@/components/CityMemory";
 import FilterBar from "@/components/FilterBar";
 import ListingCard from "@/components/ListingCard";
 import { parseFilters } from "@/lib/filters";
-import { hasActiveFilters } from "@/lib/filters";
+import { citySlugs, hasActiveFilters } from "@/lib/filters";
 import { getBrands, getCities, getListings, hasSupabase } from "@/lib/listings";
 import { fmt, t } from "@/lib/strings";
 
@@ -19,8 +19,9 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
   const [brands, cities] = await Promise.all([getBrands(), getCities()]);
 
   // A city in the address that is not switched on is simply ignored.
-  const city = cities.find((c) => c.slug === filters.city);
-  const { rows, failed } = await getListings(filters, city?.id);
+  const picked = cities.filter((c) => citySlugs(filters.city).includes(c.slug));
+  const city = picked.length > 0 ? { name: picked.map((c) => c.name).join(", ") } : undefined;
+  const { rows, failed } = await getListings(filters, picked.length > 0 ? picked.map((c) => c.id) : undefined);
 
   // "Used phones in Makli" once a city is chosen, otherwise just "Used phones".
   const heading = city ? fmt(t.browse.headingIn, { city: city.name }) : t.browse.headingAll;

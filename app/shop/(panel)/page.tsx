@@ -1,3 +1,4 @@
+import SearchButton from "@/components/SearchButton";
 import Link from "next/link";
 import Badge from "@/components/Badge";
 import FormNotice from "@/components/FormNotice";
@@ -161,7 +162,7 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                 {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
                 <label htmlFor="shop-search" className="sr-only">{s.searchPhones}</label>
                 <input id="shop-search" type="search" name="q" defaultValue={q ?? ""} maxLength={40} placeholder={s.searchPhonesHint} className="field min-w-0 flex-1" />
-                <button type="submit" className="btn shrink-0 !px-5">{s.searchButton}</button>
+                <SearchButton label={s.searchButton} />
               </form>
               <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
                 {([undefined, ...STATUS_TABS] as const).map((x) => {

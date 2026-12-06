@@ -39,7 +39,7 @@ export function parseFilters(sp: Raw): Filters {
   const ram = int(sp.ram, 1, 64);
   return {
     q: cleanQuery(sp.q),
-    city: cityRaw && /^[a-z0-9-]{1,30}$/.test(cityRaw) ? cityRaw : undefined,
+    city: cityRaw && /^[a-z0-9-]{1,30}(,[a-z0-9-]{1,30}){0,5}$/.test(cityRaw) ? cityRaw : undefined,
     brand: brandRaw && /^[a-z0-9-]{1,30}$/.test(brandRaw) ? brandRaw : undefined,
     min: int(sp.min, 0, 10_000_000) || undefined,
     max: int(sp.max, 0, 10_000_000) || undefined,
@@ -49,6 +49,11 @@ export function parseFilters(sp: Raw): Filters {
     pta: ptaRaw && PTA_VALUES.includes(ptaRaw) ? ptaRaw : undefined,
     sort: sortRaw && SORT_VALUES.includes(sortRaw) ? sortRaw : "newest",
   };
+}
+
+// "city" can hold several cities, e.g. "thatta,makli" (the "All nearby" choice).
+export function citySlugs(city?: string): string[] {
+  return city && city !== "all" ? city.split(",") : [];
 }
 
 export function hasActiveFilters(f: Filters): boolean {

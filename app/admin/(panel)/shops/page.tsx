@@ -1,3 +1,4 @@
+import SearchButton from "@/components/SearchButton";
 import Link from "next/link";
 import { createSessionClient } from "@/lib/session";
 import { cleanQuery, dbLike, words } from "@/lib/search";
@@ -26,7 +27,7 @@ export default async function AdminShops({ searchParams }: { searchParams: Searc
       <form action="/admin/shops" method="get" role="search" className="mt-4 flex gap-2">
         <label htmlFor="shop-q" className="sr-only">Search shops</label>
         <input id="shop-q" type="search" name="q" defaultValue={q ?? ""} maxLength={40} placeholder="Search shop name, area or phone number" className="field min-w-0 flex-1" />
-        <button type="submit" className="btn shrink-0 !px-5">Search</button>
+        <SearchButton />
       </form>
       {q && (
         <p className="m-0 mt-2 text-sm text-muted">

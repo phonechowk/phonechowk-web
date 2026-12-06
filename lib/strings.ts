@@ -366,6 +366,9 @@ export const en = {
     emptyCity: "No phones in {city} yet.",
     emptyCityHint: "Try another city, or see all cities.",
     seeAll: "See all cities",
+    nearbyTitle: "Nearby areas",
+    allNearby: "All nearby",
+    nearbyFound: "{n} areas within {km} km of you. Pick one, or see all nearby.",
   },
   shopPage: {
     verified: "Verified shop",
