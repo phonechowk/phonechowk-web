@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Badge from "@/components/Badge";
 import ContactButtons from "@/components/ContactButtons";
 import Gallery from "@/components/Gallery";
+import SaveButton from "@/components/SaveButton";
 import ShareButton from "@/components/ShareButton";
 import { getOrigin } from "@/lib/origin";
 import PhoneArt from "@/components/PhoneArt";
@@ -23,6 +24,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: name,
     description: `${name}, ${bits.join(", ")}. Sold by ${l.shop.name}, ${l.shop.area}.`,
+    alternates: { canonical: `/phones/${id}` },
   };
 }
 
@@ -54,8 +56,28 @@ export default async function ListingPage({ params }: { params: Params }) {
     [t.listing.warranty, l.warrantyNote ?? ""],
   ];
 
+  // Structured data: lets Google show the price, photo and availability next to the result.
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    image: l.images.slice(0, 5),
+    description: l.description || `${name}, used phone sold by ${l.shop.name}, ${l.shop.area}.`,
+    brand: { "@type": "Brand", name: l.brand },
+    itemCondition: "https://schema.org/UsedCondition",
+    offers: {
+      "@type": "Offer",
+      url: pageUrl,
+      priceCurrency: "PKR",
+      price: l.pricePkr,
+      availability: l.status === "sold" ? "https://schema.org/SoldOut" : l.status === "reserved" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock",
+      seller: { "@type": "LocalBusiness", name: l.shop.name, address: { "@type": "PostalAddress", addressLocality: l.shop.area, addressCountry: "PK" } },
+    },
+  }).replace(/</g, "\\u003c");
+
   return (
     <div className="mx-auto max-w-[60rem] px-5 py-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       {!hasSupabase && (
         <p role="note" className="mb-5 rounded-xl border border-dashed border-brand bg-soft px-4 py-3 font-semibold">
           {t.browse.demo}
@@ -84,14 +106,17 @@ export default async function ListingPage({ params }: { params: Params }) {
             <Badge>{t.pta[l.pta]}</Badge>
           </div>
           <div className="flex items-start justify-between gap-3">
-            <h1 className="m-0 text-3xl font-extrabold leading-tight tracking-tight">{name}</h1>
-            <ShareButton
+            <h1 className="m-0 min-w-0 break-words text-3xl font-extrabold leading-tight tracking-tight">{name}</h1>
+            <div className="flex shrink-0 gap-2">
+              <SaveButton id={l.id} name={name} variant="bordered" />
+              <ShareButton
               url={pageUrl}
               title={name}
               text={fmt(t.listing.shareText, { phone: phoneText, price: formatPkr(l.pricePkr) })}
               label={t.listing.share}
               copiedLabel={t.listing.shareCopied}
             />
+            </div>
           </div>
           <p className="mb-1 mt-2 flex flex-wrap items-baseline gap-x-3 text-3xl font-extrabold">
             {formatPkr(l.pricePkr)}

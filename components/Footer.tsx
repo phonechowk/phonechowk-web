@@ -10,6 +10,7 @@ export default async function Footer() {
         <p className="my-1.5">{t.footer.disclaimer}</p>
         <p className="my-1.5">
           <a className="text-ink underline" href="/">{t.footer.home}</a> &middot;{" "}
+          <a className="text-ink underline" href="/saved">{t.saved.link}</a> &middot;{" "}
           <a className="text-ink underline" href="/terms">{t.footer.terms}</a> &middot;{" "}
           <a className="text-ink underline" href="/privacy">{t.footer.privacy}</a> &middot;{" "}
           <a className="text-ink underline" href={signedIn ? "/shop" : "/shop/login"}>{signedIn ? t.nav.myShop : t.nav.shopLogin}</a>

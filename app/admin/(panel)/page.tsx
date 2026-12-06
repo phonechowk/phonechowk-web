@@ -48,6 +48,11 @@ export default async function AdminHome() {
         </Link>
       </p>
       <p className="mt-3">
+        <Link href="/admin/log" className="font-semibold text-link underline">
+          Activity: what admins did
+        </Link>
+      </p>
+      <p className="mt-3">
         <Link href="/admin/logins" className="font-semibold text-link underline">
           Logins: create or reset a shopkeeper login
         </Link>

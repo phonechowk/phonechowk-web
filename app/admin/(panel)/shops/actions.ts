@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
+import { logAdmin } from "@/lib/adminLog";
 import { UUID_RE } from "@/lib/format";
 import { MAX_KYC_PHOTO_BYTES, parseProfileForm, parseShopForm, readImages } from "@/lib/shopForm";
 import { createSessionClient } from "@/lib/session";
@@ -28,6 +29,7 @@ export async function reviewShop(formData: FormData) {
   if (!["approved", "rejected", "suspended", "pending"].includes(decision)) redirect(`/admin/shops/${id}?err=bad_request`);
 
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 300);
+  const { data: before } = await supabase.from("shops").select("name,status").eq("id", id).maybeSingle();
   const now = new Date().toISOString();
   const patch: Record<string, unknown> = {
     status: decision,
@@ -45,6 +47,7 @@ export async function reviewShop(formData: FormData) {
     redirect(`/admin/shops/${id}?err=failed&d=${encodeURIComponent(why.slice(0, 160))}`);
   }
   await supabase.from("shop_kyc").update({ reviewed_by: user.id, reviewed_at: now }).eq("shop_id", id);
+  await logAdmin(supabase, user, { action: `shop_${decision}`, type: "shop", id, label: before?.name, detail: [before?.status ? `Was ${before.status}.` : "", reason].filter(Boolean).join(" ") });
   revalidatePath("/admin/shops");
   revalidatePath("/phones");
   redirect(`/admin/shops/${id}?ok=${decision}`);
@@ -118,6 +121,7 @@ export async function adminSaveShop(formData: FormData) {
     if (kErr) return fail("save_shop", kErr.message);
     if (replaced.length) await supabase.storage.from("kyc").remove(replaced);
   }
+  await logAdmin(supabase, user, { action: "shop_edited", type: "shop", id, label: c.name, detail: Object.keys(paths).length ? `Replaced documents: ${Object.keys(paths).join(", ")}` : undefined });
   revalidatePath("/admin/shops");
   revalidatePath(`/shops/${changed[0].slug}`);
   revalidatePath("/phones");

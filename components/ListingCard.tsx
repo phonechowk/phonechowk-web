@@ -2,6 +2,7 @@ import Link from "next/link";
 import Badge from "./Badge";
 import PhoneArt from "./PhoneArt";
 import { discount, formatPkr, ramText } from "@/lib/format";
+import SaveButton from "./SaveButton";
 import { fmt, t } from "@/lib/strings";
 import type { Listing } from "@/lib/types";
 
@@ -18,6 +19,7 @@ export default function ListingCard({ l }: { l: Listing }) {
     .join(" · ");
 
   return (
+    <div className="relative">
     <Link
       href={`/phones/${l.id}`}
       className={`block overflow-hidden rounded-2xl border border-line bg-surface no-underline text-ink hover:border-brand ${sold ? "opacity-70" : ""}`}
@@ -58,5 +60,7 @@ export default function ListingCard({ l }: { l: Listing }) {
         </p>
       </div>
     </Link>
+    <div className="absolute right-1 top-1 z-10"><SaveButton id={l.id} name={name} /></div>
+    </div>
   );
 }

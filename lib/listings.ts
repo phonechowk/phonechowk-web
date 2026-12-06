@@ -6,7 +6,7 @@ import type { Brand, City, Filters, Listing, ListingStatus, Pta, ShopProfile } f
 
 const PUBLIC_STATUSES: ListingStatus[] = ["active", "reserved", "sold"];
 // Live phones not confirmed for EXPIRY_DAYS are hidden from buyers. Sold phones stay as a record.
-const freshRule = () => `status.eq.sold,last_confirmed_at.gte.${new Date(Date.now() - EXPIRY_DAYS * 86400000).toISOString()}`;
+export const freshRule = () => `status.eq.sold,last_confirmed_at.gte.${new Date(Date.now() - EXPIRY_DAYS * 86400000).toISOString()}`;
 const PAGE_LIMIT = 60;
 
 // Note: IMEI is deliberately not selected anywhere. It is private (shop and admin only).
@@ -234,6 +234,30 @@ export async function getListing(id: string): Promise<Listing | null> {
     return null;
   }
   return data ? mapRow(data) : null;
+}
+
+// The phones a buyer saved, newest-saved first. Only phones that are still visible to buyers come back.
+export async function getListingsByIds(ids: string[]): Promise<{ rows: Listing[]; failed: boolean }> {
+  if (ids.length === 0) return { rows: [], failed: false };
+  const sb = getSupabase();
+  let rows: Listing[];
+  if (!sb) {
+    rows = SEED_LISTINGS.filter((l) => ids.includes(l.id));
+  } else {
+    const { data, error } = await sb
+      .from("listings")
+      .select(SELECT)
+      .in("id", ids)
+      .in("status", PUBLIC_STATUSES)
+      .or(freshRule())
+      .eq("shops.cities.is_active", true);
+    if (error) {
+      console.error("saved query failed:", error.message);
+      return { rows: [], failed: true };
+    }
+    rows = (data ?? []).map(mapRow);
+  }
+  return { rows: ids.map((id) => rows.find((r) => r.id === id)).filter((r): r is Listing => Boolean(r)), failed: false };
 }
 
 export { hasSupabase };

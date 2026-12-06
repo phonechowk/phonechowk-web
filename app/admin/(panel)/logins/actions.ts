@@ -2,6 +2,7 @@
 
 import { randomInt } from "node:crypto";
 import { redirect } from "next/navigation";
+import { logAdmin } from "@/lib/adminLog";
 import { createSessionClient } from "@/lib/session";
 import { getServiceClient } from "@/lib/supabaseAdmin";
 
@@ -30,12 +31,13 @@ async function requireAdmin() {
   if (!user) redirect("/admin/login");
   const { data } = await supabase.rpc("is_admin");
   if (data !== true) redirect("/admin/login");
+  return { supabase, user };
 }
 
 // Create a shopkeeper login, or set a new password for an existing one.
 // The password is shown to the admin once and is never saved or logged by us.
 export async function shopLogin(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  await requireAdmin();
+  const { supabase, user } = await requireAdmin();
   const m = String(formData.get("mode"));
   const mode = m === "reset" ? "reset" : m === "logout" ? "logout" : "create";
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -54,6 +56,7 @@ export async function shopLogin(_prev: LoginState, formData: FormData): Promise<
       if (!exists) console.error(`[admin] create login failed: ${error.message.slice(0, 120)}`);
       return { ok: false, mode, err: exists ? "exists" : "failed" };
     }
+    await logAdmin(supabase, user, { action: "login_created", type: "login", label: email });
     return { ok: true, mode, email, password };
   }
 
@@ -86,5 +89,6 @@ export async function shopLogin(_prev: LoginState, formData: FormData): Promise<
       if (mode === "logout") return { ok: false, mode, err: /function|schema cache/i.test(error.message) ? "nosql" : "failed" };
     } else loggedOut = true;
   }
+  await logAdmin(supabase, user, { action: mode === "logout" ? "logged_out" : "password_reset", type: "login", label: email, detail: mode === "reset" && loggedOut ? "Also logged out of all devices." : undefined });
   return { ok: true, mode, email, password, loggedOut };
 }

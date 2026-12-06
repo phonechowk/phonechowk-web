@@ -49,6 +49,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <Link href="/admin/listings" className="btn-ghost shrink-0">Listings</Link>
         <Link href="/admin/reports" className="btn-ghost shrink-0">Reports</Link>
         <Link href="/admin/logins" className="btn-ghost shrink-0">Logins</Link>
+        <Link href="/admin/log" className="btn-ghost shrink-0">Activity</Link>
         <Link href="/admin/catalog" className="btn-ghost shrink-0">Catalog</Link>
         <form action={signOut} className="ml-auto shrink-0">
           <button type="submit" className="btn-ghost">Log out</button>

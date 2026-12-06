@@ -8,6 +8,19 @@ export const en = {
     description:
       "PhoneChowk is a marketplace of verified used-phone shops. Browse real phones from real shopkeepers, then visit and buy with trust.",
   },
+  saved: {
+    title: "Saved phones",
+    sub: "Phones you saved. This list stays on this phone or computer, so you do not need an account.",
+    link: "Saved",
+    linkCount: "Saved ({n})",
+    save: "Save this phone",
+    unsave: "Remove from saved",
+    loading: "Loading your saved phones...",
+    error: "Could not load your saved phones. Please try again.",
+    empty: "No saved phones yet.",
+    emptyHint: "Tap the heart on a phone to keep it here.",
+    gone: "{n} saved phone(s) were sold or removed, so we took them off your list.",
+  },
   nav: {
     home: "PhoneChowk home",
     browse: "Browse phones",
