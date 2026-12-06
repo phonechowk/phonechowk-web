@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CityMemory from "@/components/CityMemory";
+import InstallApp from "@/components/InstallApp";
 import FilterBar from "@/components/FilterBar";
 import ListingCard from "@/components/ListingCard";
 import { parseFilters } from "@/lib/filters";
@@ -37,6 +38,8 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
       <CityMemory current={filters.city} valid={cities.map((c) => c.slug)} />
       <h1 className="m-0 text-3xl font-extrabold tracking-tight sm:text-4xl">{heading}</h1>
       <p className="mb-6 mt-2 max-w-xl text-muted">{t.browse.sub}</p>
+
+      <InstallApp variant="banner" />
 
       <FilterBar brands={brands} cities={cities} f={filters} />
 
