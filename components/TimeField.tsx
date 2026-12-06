@@ -50,6 +50,26 @@ function Wheel<T>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  // Mouse wheel: one click = exactly one number. (A raw wheel click scrolls about 100px, which would skip 2 or 3.)
+  const idxRef = useRef(index);
+  idxRef.current = index;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let last = 0;
+    function onWheel(e: WheelEvent) {
+      e.preventDefault();
+      const now = Date.now();
+      if (now - last < 90 || Math.abs(e.deltaY) < 4) return; // slow down touchpad streams
+      last = now;
+      const next = Math.min(items.length - 1, Math.max(0, idxRef.current + (e.deltaY > 0 ? 1 : -1)));
+      idxRef.current = next;
+      el!.scrollTo({ top: next * ITEM, behavior: "smooth" });
+    }
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [items.length]);
+
   function onScroll() {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
