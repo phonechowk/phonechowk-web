@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Badge from "@/components/Badge";
+import ShopAvatar from "@/components/ShopAvatar";
 import ListingCard from "@/components/ListingCard";
 import { getOrigin } from "@/lib/origin";
 import { safeUrl, shopHours, telLink, waLink } from "@/lib/format";
@@ -56,10 +57,7 @@ export default async function ShopPage({ params }: { params: Params }) {
           {since && <span className="text-sm text-muted">{fmt(t.shopPage.since, { date: since })}</span>}
         </div>
         <div className="flex items-center gap-3">
-          {shop.logoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={shop.logoUrl} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl border border-line bg-soft object-cover" />
-          )}
+          <ShopAvatar name={shop.name} url={shop.logoUrl} />
           <div className="min-w-0">
             <h1 className="m-0 text-3xl font-extrabold leading-tight tracking-tight">{shop.name}</h1>
             <p className="m-0 mt-1 text-muted">{place}</p>
