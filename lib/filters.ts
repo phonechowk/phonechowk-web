@@ -1,4 +1,5 @@
 import { cleanQuery } from "./search";
+import { LOCKS, ORIGINS, type Lock, type Origin } from "./phoneDetails";
 import type { Filters, Pta, Sort } from "./types";
 
 export const STORAGE_OPTIONS = [32, 64, 128, 256, 512];
@@ -47,6 +48,8 @@ export function parseFilters(sp: Raw): Filters {
     ram: ram && RAM_OPTIONS.includes(ram) ? ram : undefined,
     condition: int(sp.condition, 1, 10),
     pta: ptaRaw && PTA_VALUES.includes(ptaRaw) ? ptaRaw : undefined,
+    lock: LOCKS.includes(first(sp.lock) as Lock) ? (first(sp.lock) as Lock) : undefined,
+    origin: ORIGINS.includes(first(sp.origin) as Origin) ? (first(sp.origin) as Origin) : undefined,
     sort: sortRaw && SORT_VALUES.includes(sortRaw) ? sortRaw : "newest",
   };
 }
@@ -57,7 +60,7 @@ export function citySlugs(city?: string): string[] {
 }
 
 export function hasActiveFilters(f: Filters): boolean {
-  return Boolean(f.q || f.city || f.brand || f.min || f.max || f.storage || f.ram || f.condition || f.pta || f.sort !== "newest");
+  return Boolean(f.q || f.city || f.brand || f.min || f.max || f.storage || f.ram || f.condition || f.pta || f.lock || f.origin || f.sort !== "newest");
 }
 
 // Change some filters and get the matching /phones address.

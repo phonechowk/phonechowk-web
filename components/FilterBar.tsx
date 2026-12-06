@@ -5,6 +5,7 @@ import NearMe from "./NearMe";
 import Pill from "./Pill";
 import SearchButton from "./SearchButton";
 import { CITY_COORDS } from "@/lib/pk-cities";
+import { LOCKS, ORIGINS } from "@/lib/phoneDetails";
 import {
   CONDITION_OPTIONS,
   PRICE_PRESETS,
@@ -51,13 +52,15 @@ export default function FilterBar({
   if (f.storage) active.push({ key: "storage", label: fmt(t.filters.storageOption, { n: f.storage }), href: buildHref(f, { storage: null }) });
   if (f.ram) active.push({ key: "ram", label: fmt(t.filters.ramOption, { n: f.ram }), href: buildHref(f, { ram: null }) });
   if (f.condition) active.push({ key: "condition", label: fmt(t.filters.conditionMin, { n: f.condition }), href: buildHref(f, { condition: null }) });
+  if (f.lock) active.push({ key: "lock", label: t.details.locks[f.lock], href: buildHref(f, { lock: null }) });
+  if (f.origin) active.push({ key: "origin", label: fmt(t.details.originShort, { o: t.details.origins[f.origin] }), href: buildHref(f, { origin: null }) });
   if (f.pta) active.push({ key: "pta", label: t.pta[f.pta], href: buildHref(f, { pta: null }) });
   if (f.sort !== "newest") active.push({ key: "sort", label: t.sort[f.sort], href: buildHref(f, { sort: "newest" }) });
 
   // Keep the other filters when searching (they travel as hidden fields of the search form).
   const keep: [string, string | number | undefined][] = [
     ["city", f.city], ["brand", f.brand], ["min", f.min], ["max", f.max],
-    ["storage", f.storage], ["ram", f.ram], ["condition", f.condition], ["pta", f.pta],
+    ["storage", f.storage], ["ram", f.ram], ["condition", f.condition], ["pta", f.pta], ["lock", f.lock], ["origin", f.origin],
     ["sort", f.sort === "newest" ? undefined : f.sort],
   ];
 
@@ -119,6 +122,8 @@ export default function FilterBar({
             {f.ram && <input type="hidden" name="ram" value={f.ram} />}
             {f.condition && <input type="hidden" name="condition" value={f.condition} />}
             {f.pta && <input type="hidden" name="pta" value={f.pta} />}
+            {f.lock && <input type="hidden" name="lock" value={f.lock} />}
+            {f.origin && <input type="hidden" name="origin" value={f.origin} />}
             {f.sort !== "newest" && <input type="hidden" name="sort" value={f.sort} />}
             <div>
               <label className="label" htmlFor="min">{t.filters.priceMin}</label>
@@ -157,6 +162,19 @@ export default function FilterBar({
           <Option href={buildHref(f, { pta: null })} selected={!f.pta}>{t.filters.anyPta}</Option>
           {PTA_VALUES.map((p) => (
             <Option key={p} href={buildHref(f, { pta: p })} selected={f.pta === p}>{t.pta[p]}</Option>
+          ))}
+        </Dropdown>
+        <Dropdown label={t.details.lock} shown={f.lock ? t.details.locks[f.lock] : undefined} active={Boolean(f.lock)}>
+          <Option href={buildHref(f, { lock: null })} selected={!f.lock}>{t.details.anyLock}</Option>
+          {LOCKS.map((k) => (
+            <Option key={k} href={buildHref(f, { lock: k })} selected={f.lock === k}>{t.details.locks[k]}</Option>
+          ))}
+        </Dropdown>
+
+        <Dropdown label={t.details.origin} shown={f.origin ? t.details.origins[f.origin] : undefined} active={Boolean(f.origin)}>
+          <Option href={buildHref(f, { origin: null })} selected={!f.origin}>{t.details.anyOrigin}</Option>
+          {ORIGINS.map((k) => (
+            <Option key={k} href={buildHref(f, { origin: k })} selected={f.origin === k}>{t.details.origins[k]}</Option>
           ))}
         </Dropdown>
 

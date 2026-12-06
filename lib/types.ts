@@ -1,3 +1,5 @@
+import type { Check, Lock, Origin } from "./phoneDetails";
+
 export type Pta = "pta_approved" | "non_pta" | "unknown";
 export type ListingStatus = "active" | "reserved" | "sold";
 export type Sort = "newest" | "price_asc" | "price_desc";
@@ -24,6 +26,9 @@ export interface Listing {
   condition: number; // 1 to 10
   batteryHealth: number | null; // 1 to 100
   pta: Pta;
+  networkLock: Lock | null;
+  modelOrigin: Origin | null;
+  checks: Check[];
   pricePkr: number;
   comparePricePkr: number | null; // the earlier price, for showing a discount
   accessories: string | null;
@@ -74,5 +79,7 @@ export interface Filters {
   ram?: number;
   condition?: number;
   pta?: Pta;
+  lock?: Lock;
+  origin?: Origin;
   sort: Sort;
 }

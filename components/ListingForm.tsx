@@ -2,7 +2,9 @@ import Form from "@/components/Form";
 import ImagePicker from "@/components/ImagePicker";
 import PriceFields from "@/components/PriceFields";
 import SelectField from "@/components/SelectField";
+import TickGroup from "@/components/TickGroup";
 import SubmitButton from "@/components/SubmitButton";
+import { LOCKS, ORIGINS, type Check } from "@/lib/phoneDetails";
 import { fmt, t } from "@/lib/strings";
 
 export type FormListing = {
@@ -17,6 +19,9 @@ export type FormListing = {
   condition_score: number;
   battery_health: number | null;
   pta: string;
+  network_lock: string | null;
+  model_origin: string | null;
+  checks: string[] | null;
   price_pkr: number;
   accessories: string | null;
   warranty_note: string | null;
@@ -98,6 +103,18 @@ export default function ListingForm({
           options={(["pta_approved", "non_pta", "unknown"] as const).map((k) => ({ value: k, label: t.pta[k] }))}
           defaultValue={src?.pta ?? "unknown"}
         />
+        <SelectField
+          name="network_lock"
+          label={t.details.lock}
+          options={[notSet, ...LOCKS.map((k) => ({ value: k, label: t.details.locks[k] }))]}
+          defaultValue={src?.network_lock ?? ""}
+        />
+        <SelectField
+          name="model_origin"
+          label={t.details.origin}
+          options={[notSet, ...ORIGINS.map((k) => ({ value: k, label: t.details.origins[k] }))]}
+          defaultValue={src?.model_origin ?? ""}
+        />
         <PriceFields price={src?.price_pkr} compare={src?.compare_price_pkr} />
         <div>
           <label className="label" htmlFor="accessories">{s.accessories}</label>
@@ -108,6 +125,8 @@ export default function ListingForm({
           <input id="warranty" name="warranty" maxLength={100} defaultValue={src?.warranty_note ?? ""} className="field" />
         </div>
       </div>
+
+      <TickGroup selected={(src?.checks ?? []) as Check[]} />
 
       <div>
         <label className="label" htmlFor="description">{s.description}</label>

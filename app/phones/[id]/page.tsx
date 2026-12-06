@@ -53,6 +53,8 @@ export default async function ListingPage({ params }: { params: Params }) {
     [t.listing.condition, fmt(t.listing.conditionValue, { n: l.condition })],
     [t.listing.battery, l.batteryHealth ? fmt(t.listing.batteryValue, { n: l.batteryHealth }) : ""],
     [t.listing.pta, t.pta[l.pta]],
+    [t.details.lock, l.networkLock ? t.details.locks[l.networkLock] : ""],
+    [t.details.origin, l.modelOrigin ? t.details.origins[l.modelOrigin] : ""],
     [t.listing.accessories, l.accessories ?? ""],
     [t.listing.warranty, l.warrantyNote ?? ""],
   ];
@@ -103,6 +105,7 @@ export default async function ListingPage({ params }: { params: Params }) {
             {l.status !== "active" && <Badge tone="dark">{t.status[l.status]}</Badge>}
             <Badge tone="brand">{fmt(t.listing.conditionValue, { n: l.condition })}</Badge>
             <Badge>{t.pta[l.pta]}</Badge>
+            {l.networkLock && <Badge>{t.details.locks[l.networkLock]}</Badge>}
           </div>
           <div className="flex items-start justify-between gap-3">
             <h1 className="m-0 min-w-0 break-words text-3xl font-extrabold leading-tight tracking-tight">{name}</h1>
@@ -179,6 +182,16 @@ export default async function ListingPage({ params }: { params: Params }) {
                 </div>
               ))}
           </dl>
+          {l.checks.length > 0 && (
+            <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+              {l.checks.map((c) => (
+                <li key={c} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-semibold">
+                  <span aria-hidden="true" className="text-brand">&#10003;</span>
+                  {t.details.checks[c]}
+                </li>
+              ))}
+            </ul>
+          )}
           {l.description && (
             <>
               <h2 className="mb-2 mt-6 text-xl font-bold">{t.listing.about}</h2>

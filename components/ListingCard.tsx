@@ -54,6 +54,8 @@ export default function ListingCard({ l }: { l: Listing }) {
           {off && <Badge tone="dark">{fmt(t.listing.discountOff, { n: off.percent })}</Badge>}
           <Badge tone="brand">{fmt(t.listing.conditionValue, { n: l.condition })}</Badge>
           <Badge>{t.pta[l.pta]}</Badge>
+          {l.networkLock && <Badge>{t.details.locks[l.networkLock]}</Badge>}
+          {l.modelOrigin && l.modelOrigin !== "other" && <Badge>{fmt(t.details.originShort, { o: t.details.origins[l.modelOrigin] })}</Badge>}
         </div>
         <p className="m-0 text-sm text-muted">
           {l.shop.name} &middot; {l.shop.area}

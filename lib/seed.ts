@@ -62,7 +62,7 @@ function item(
   pta: Pta,
   pricePkr: number,
   status: ListingStatus,
-  extra: { accessories?: string; warranty?: string; description?: string } = {},
+  extra: { accessories?: string; warranty?: string; description?: string; lock?: Listing["networkLock"]; origin?: Listing["modelOrigin"]; checks?: Listing["checks"] } = {},
 ): Listing {
   n += 1;
   const day = String(30 - n).padStart(2, "0");
@@ -78,6 +78,9 @@ function item(
     condition,
     batteryHealth,
     pta,
+    networkLock: extra.lock ?? null,
+    modelOrigin: extra.origin ?? null,
+    checks: extra.checks ?? [],
     pricePkr,
     comparePricePkr: null,
     accessories: extra.accessories ?? null,
@@ -94,6 +97,9 @@ const BASE_LISTINGS: Listing[] = [
   item(0, "Apple", "iPhone 13", 128, 4, "Midnight", 9, 88, "pta_approved", 118000, "active", {
     accessories: "Box and cable",
     warranty: "7 days checking warranty",
+    lock: "factory_unlocked",
+    origin: "hk",
+    checks: ["box", "charger", "biometric", "screen"],
     description: "Clean phone, no scratches on screen. Face ID works. Original screen.",
   }),
   item(0, "Apple", "iPhone 12", 128, 4, "Blue", 8, 84, "pta_approved", 84000, "active", {
@@ -101,6 +107,9 @@ const BASE_LISTINGS: Listing[] = [
     description: "Light marks on the frame. Original screen and battery above 80 percent.",
   }),
   item(1, "Apple", "iPhone 11", 64, 4, "Black", 8, 79, "non_pta", 49500, "active", {
+    lock: "jv",
+    origin: "usa",
+    checks: ["box"],
     description: "Non-PTA, works on all networks with the usual PTA tax if you need it.",
   }),
   item(2, "Samsung", "Galaxy A34", 128, 6, "Awesome Graphite", 9, 94, "pta_approved", 43000, "active", {

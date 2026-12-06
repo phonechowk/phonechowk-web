@@ -2,6 +2,7 @@
 // The browser also checks, but never trust the browser: these run on the server.
 
 import { safeUrl } from "@/lib/format";
+import { CHECKS, isLock, isOrigin, type Check, type Lock, type Origin } from "@/lib/phoneDetails";
 
 export const MAX_PHOTOS = 5;
 export const MAX_LISTING_PHOTO_BYTES = 700_000; // each photo is made small in the browser first
@@ -70,6 +71,9 @@ export type ListingInput = {
   condition: number;
   battery: number | null;
   pta: (typeof PTA)[number];
+  networkLock: Lock | null;
+  modelOrigin: Origin | null;
+  checks: Check[];
   pricePkr: number;
   comparePkr: number | null;
   accessories: string | null;
@@ -120,6 +124,9 @@ export function parseListingForm(fd: FormData): Parsed<ListingInput> {
     condition,
     battery,
     pta,
+    networkLock: isLock(fd.get("network_lock")) ? (fd.get("network_lock") as Lock) : null,
+    modelOrigin: isOrigin(fd.get("model_origin")) ? (fd.get("model_origin") as Origin) : null,
+    checks: CHECKS.filter((c) => fd.getAll("checks").includes(c)),
     pricePkr,
     comparePkr,
     accessories: text(fd.get("accessories"), 150) || null,

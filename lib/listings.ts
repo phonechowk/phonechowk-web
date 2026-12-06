@@ -1,3 +1,4 @@
+import { cleanChecks, isLock, isOrigin } from "./phoneDetails";
 import { getSupabase, hasSupabase, listingImageUrl } from "./supabase";
 import { EXPIRY_DAYS } from "./format";
 import { SEED_BRANDS, SEED_CITIES, SEED_LISTINGS } from "./seed";
@@ -11,7 +12,7 @@ const PAGE_LIMIT = 60;
 
 // Note: IMEI is deliberately not selected anywhere. It is private (shop and admin only).
 const SELECT = `
-  id, model, storage_gb, ram_gb, ram_extra_gb, compare_price_pkr, color, condition_score, battery_health, pta,
+  id, model, storage_gb, ram_gb, ram_extra_gb, compare_price_pkr, color, condition_score, battery_health, pta, network_lock, model_origin, checks,
   price_pkr, accessories, warranty_note, description, status, created_at,
   brands!inner(name, slug),
   shops!inner(id, name, slug, area, phone, whatsapp, maps_url, city_id, cities!inner(is_active)),
@@ -40,6 +41,9 @@ function mapRow(row: any): Listing {
     condition: row.condition_score,
     batteryHealth: row.battery_health,
     pta: row.pta as Pta,
+    networkLock: isLock(row.network_lock) ? row.network_lock : null,
+    modelOrigin: isOrigin(row.model_origin) ? row.model_origin : null,
+    checks: cleanChecks(row.checks),
     pricePkr: row.price_pkr,
     accessories: row.accessories,
     warrantyNote: row.warranty_note,
@@ -108,7 +112,9 @@ export async function getListings(
         (!f.storage || l.storageGb === f.storage) &&
         (!f.ram || l.ramGb === f.ram) &&
         (!f.condition || l.condition >= f.condition) &&
-        (!f.pta || l.pta === f.pta),
+        (!f.pta || l.pta === f.pta) &&
+        (!f.lock || l.networkLock === f.lock) &&
+        (!f.origin || l.modelOrigin === f.origin),
     );
     rows = [...rows].sort((a, b) =>
       f.sort === "price_asc"
@@ -147,6 +153,8 @@ export async function getListings(
   if (f.ram) q = q.eq("ram_gb", f.ram);
   if (f.condition) q = q.gte("condition_score", f.condition);
   if (f.pta) q = q.eq("pta", f.pta);
+  if (f.lock) q = q.eq("network_lock", f.lock);
+  if (f.origin) q = q.eq("model_origin", f.origin);
   q =
     f.sort === "price_asc"
       ? q.order("price_pkr", { ascending: true })
