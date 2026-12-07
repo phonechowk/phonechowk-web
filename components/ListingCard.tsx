@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Badge from "./Badge";
 import PhoneArt from "./PhoneArt";
-import { discount, formatPkr, ramText } from "@/lib/format";
+import { discount, formatPkr, ramText, soldInText } from "@/lib/format";
 import SaveButton from "./SaveButton";
 import { fmt, t } from "@/lib/strings";
 import type { Listing } from "@/lib/types";
@@ -9,6 +9,7 @@ import type { Listing } from "@/lib/types";
 export default function ListingCard({ l }: { l: Listing }) {
   const sold = l.status === "sold";
   const name = `${l.brand} ${l.model}`;
+  const soldIn = soldInText(l, t.listing.soldIn);
   const off = discount(l.pricePkr, l.comparePricePkr);
   const specs = [
     l.storageGb ? fmt(t.filters.storageOption, { n: l.storageGb }) : null,
@@ -57,6 +58,7 @@ export default function ListingCard({ l }: { l: Listing }) {
           {l.networkLock && <Badge>{t.details.locks[l.networkLock]}</Badge>}
           {l.modelOrigin && l.modelOrigin !== "other" && <Badge>{fmt(t.details.originShort, { o: t.details.origins[l.modelOrigin] })}</Badge>}
         </div>
+        {soldIn && <p className="m-0 mb-1 text-sm font-bold">{soldIn}</p>}
         <p className="m-0 text-sm text-muted">
           {l.shop.name} &middot; {l.shop.area}
         </p>

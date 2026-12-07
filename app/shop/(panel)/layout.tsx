@@ -25,6 +25,7 @@ export default async function ShopPanelLayout({ children }: { children: React.Re
         <Link href="/shop" className="btn-ghost shrink-0">{t.shop.navDashboard}</Link>
         <Link href="/shop/phones/new" className="btn-ghost shrink-0">{t.shop.navAdd}</Link>
         <Link href="/shop/profile" className="btn-ghost shrink-0">{t.shop.navProfile}</Link>
+        <Link href="/shop/poster" className="btn-ghost shrink-0">{t.shop.navPoster}</Link>
         <form action={shopSignOut} className="ml-auto shrink-0">
           <button type="submit" className="btn-ghost">{t.shop.logOut}</button>
         </form>

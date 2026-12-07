@@ -10,7 +10,7 @@ import ShareButton from "@/components/ShareButton";
 import { getOrigin } from "@/lib/origin";
 import PhoneArt from "@/components/PhoneArt";
 import ReportListing from "@/components/ReportListing";
-import { UUID_RE, discount, formatPkr, ramText, safeUrl, telLink, waLink } from "@/lib/format";
+import { UUID_RE, discount, formatPkr, ramText, safeUrl, telLink, waLink, soldInText } from "@/lib/format";
 import { getListing, hasSupabase } from "@/lib/listings";
 import { fmt, t } from "@/lib/strings";
 
@@ -37,6 +37,7 @@ export default async function ListingPage({ params }: { params: Params }) {
 
   const name = `${l.brand} ${l.model}`;
   const sold = l.status === "sold";
+  const soldIn = soldInText(l, t.listing.soldIn);
   const contactNumber = l.shop.whatsapp ?? l.shop.phone;
   const phoneText = [name, l.storageGb ? `${l.storageGb}GB` : null].filter(Boolean).join(" ");
   const pageUrl = `${await getOrigin()}/phones/${l.id}`;
@@ -143,7 +144,7 @@ export default async function ListingPage({ params }: { params: Params }) {
           </p>
 
           {sold ? (
-            <p role="status" className="rounded-xl border border-line bg-surface p-4 font-semibold">{t.listing.soldNote}</p>
+            <p role="status" className="rounded-xl border border-line bg-surface p-4 font-semibold">{t.listing.soldNote}{soldIn ? ` ${soldIn}.` : ""}</p>
           ) : (
             <>
               {l.status === "reserved" && (

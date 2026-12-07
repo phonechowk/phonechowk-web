@@ -13,7 +13,7 @@ const PAGE_LIMIT = 60;
 // Note: IMEI is deliberately not selected anywhere. It is private (shop and admin only).
 const SELECT = `
   id, model, storage_gb, ram_gb, ram_extra_gb, compare_price_pkr, color, condition_score, battery_health, pta, network_lock, model_origin, checks,
-  price_pkr, accessories, warranty_note, description, video_id, status, created_at,
+  price_pkr, accessories, warranty_note, description, video_id, status, created_at, sold_at,
   brands!inner(name, slug),
   shops!inner(id, name, slug, area, phone, whatsapp, maps_url, city_id, cities!inner(is_active)),
   listing_images(path, position)
@@ -49,6 +49,7 @@ function mapRow(row: any): Listing {
     warrantyNote: row.warranty_note,
     description: row.description,
     videoId: typeof row.video_id === "string" ? row.video_id : null,
+    soldAt: typeof row.sold_at === "string" ? row.sold_at : null,
     status: row.status,
     createdAt: row.created_at,
     images,

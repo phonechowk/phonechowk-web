@@ -90,6 +90,7 @@ function item(
     createdAt: `2026-11-${day}T10:00:00Z`,
     images: [],
     videoId: null,
+    soldAt: status === "sold" ? new Date(Date.parse(`2026-11-${day}T10:00:00Z`) + 3 * 86400000).toISOString() : null,
     shop: shops[shop],
   };
 }

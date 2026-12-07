@@ -35,6 +35,7 @@ export interface Listing {
   warrantyNote: string | null;
   description: string | null;
   videoId: string | null;
+  soldAt: string | null;
   status: ListingStatus;
   createdAt: string;
   images: string[]; // full public URLs, in order

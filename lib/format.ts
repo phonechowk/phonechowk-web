@@ -42,6 +42,21 @@ export function safeUrl(u?: string | null): string | null {
   }
 }
 
+// "Sold in 3 days": how long a sold phone took to sell, as a short line for buyers.
+// Shown only for a believable time (listed, then sold within 30 days). Returns null otherwise.
+export function soldInText(
+  l: { status: string; createdAt: string; soldAt: string | null },
+  words: { fast: string; one: string; many: string },
+): string | null {
+  if (l.status !== "sold" || !l.soldAt) return null;
+  const ms = Date.parse(l.soldAt) - Date.parse(l.createdAt);
+  if (!Number.isFinite(ms) || ms < 0) return null;
+  const days = Math.floor(ms / 86400000);
+  if (days > 30) return null;
+  if (days < 1) return words.fast;
+  return days === 1 ? words.one : words.many.replace("{n}", String(days));
+}
+
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // A phone not confirmed for this many days is hidden from buyers until the shop taps "Still available".
