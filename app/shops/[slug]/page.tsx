@@ -6,6 +6,7 @@ import Badge from "@/components/Badge";
 import ShopAvatar from "@/components/ShopAvatar";
 import ListingCard from "@/components/ListingCard";
 import { getOrigin } from "@/lib/origin";
+import { qrSvg, shopPageUrl } from "@/lib/shopQr";
 import { safeUrl, shopHours, telLink, waLink } from "@/lib/format";
 import { getShopListings, getShopProfile, hasSupabase } from "@/lib/listings";
 import { fmt, t } from "@/lib/strings";
@@ -34,6 +35,7 @@ export default async function ShopPage({ params }: { params: Params }) {
   const contact = shop.whatsapp ?? shop.phone;
   const shopUrl = `${await getOrigin()}/shops/${shop.slug}`;
   const maps = safeUrl(shop.mapsUrl);
+  const qr = await qrSvg(shopPageUrl(shop.slug));
   const since = shop.since
     ? new Date(shop.since).toLocaleDateString("en-GB", { month: "long", year: "numeric" })
     : null;
@@ -105,6 +107,20 @@ export default async function ShopPage({ params }: { params: Params }) {
           ))}
         </div>
       )}
+
+      <section aria-labelledby="share-shop" className="mt-10 flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-surface p-5">
+        <div
+          role="img"
+          aria-label={t.shopPage.qrAlt}
+          className="h-36 w-36 shrink-0 rounded-xl border-4 border-brand bg-white p-2"
+          dangerouslySetInnerHTML={{ __html: qr.replace("<svg ", '<svg style="width:100%;height:100%;display:block" ') }}
+        />
+        <div className="min-w-[12rem] flex-1">
+          <h2 id="share-shop" className="m-0 text-xl font-bold">{t.shopPage.shareTitle}</h2>
+          <p className="mb-3 mt-1 text-muted">{t.shopPage.shareText}</p>
+          <a className="btn-ghost" href={`/shops/${shop.slug}/qr.png?type=qr&download=1`} download>{t.shopPage.saveQr}</a>
+        </div>
+      </section>
     </div>
   );
 }

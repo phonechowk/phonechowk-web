@@ -1,8 +1,7 @@
-import QRCode from "qrcode";
 import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import PrintButton from "@/components/PrintButton";
-import { SITE_URL } from "@/lib/siteUrl";
+import { qrSvg, shopPageUrl } from "@/lib/shopQr";
 import { requireApprovedShop } from "@/lib/shopSession";
 import { t } from "@/lib/strings";
 
@@ -25,8 +24,8 @@ export default async function PosterPage() {
   const slug = (data as { slug?: string } | null)?.slug;
   if (!slug) redirect("/shop");
 
-  const url = `${SITE_URL}/shops/${slug}`;
-  const svg = await QRCode.toString(url, { type: "svg", errorCorrectionLevel: "M", margin: 0, color: { dark: "#14181F", light: "#FFFFFF" } });
+  const url = shopPageUrl(slug);
+  const svg = await qrSvg(url);
   const p = t.shop.poster;
   const shown = url.replace(/^https?:\/\//, "");
 
@@ -40,6 +39,11 @@ export default async function PosterPage() {
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <PrintButton label={p.print} />
           <p className="m-0 text-sm text-muted">{p.printHelp}</p>
+        </div>
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <a className="btn-ghost" href={`/shops/${slug}/qr.png?type=poster&download=1`} download>{p.downloadPoster}</a>
+          <a className="btn-ghost" href={`/shops/${slug}/qr.png?type=qr&download=1`} download>{p.downloadQr}</a>
+          <p className="m-0 text-sm text-muted">{p.downloadHelp}</p>
         </div>
       </div>
 
