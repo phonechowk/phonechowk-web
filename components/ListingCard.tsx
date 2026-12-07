@@ -64,7 +64,7 @@ export default function ListingCard({ l }: { l: Listing }) {
         </p>
       </div>
     </Link>
-    <div className="absolute right-1 top-1 z-10"><SaveButton id={l.id} name={name} /></div>
+    <div className="absolute right-1 top-1 z-10"><SaveButton id={l.id} name={name} price={l.pricePkr} /></div>
     </div>
   );
 }

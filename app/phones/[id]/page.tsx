@@ -111,7 +111,7 @@ export default async function ListingPage({ params }: { params: Params }) {
           <div className="flex items-start justify-between gap-3">
             <h1 className="m-0 min-w-0 break-words text-3xl font-extrabold leading-tight tracking-tight">{name}</h1>
             <div className="flex shrink-0 gap-2">
-              <SaveButton id={l.id} name={name} variant="bordered" />
+              <SaveButton id={l.id} name={name} price={l.pricePkr} variant="bordered" />
               <ShareButton
               url={pageUrl}
               title={name}

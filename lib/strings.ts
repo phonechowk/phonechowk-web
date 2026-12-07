@@ -15,6 +15,7 @@ export const en = {
     linkCount: "Saved ({n})",
     save: "Save this phone",
     unsave: "Remove from saved",
+    dropped: "Price dropped by {amount} since you saved it (was {was})",
     loading: "Loading your saved phones...",
     error: "Could not load your saved phones. Please try again.",
     empty: "No saved phones yet.",

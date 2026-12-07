@@ -4,7 +4,7 @@ import { useSaved } from "./useSaved";
 import { t } from "@/lib/strings";
 
 // The bookmark. "overlay" sits on a phone photo (cards); "bordered" matches the share button (phone page).
-export default function SaveButton({ id, name, variant = "overlay" }: { id: string; name: string; variant?: "overlay" | "bordered" }) {
+export default function SaveButton({ id, name, price, variant = "overlay" }: { id: string; name: string; price?: number; variant?: "overlay" | "bordered" }) {
   const { has, toggle } = useSaved();
   const on = has(id);
   const label = `${on ? t.saved.unsave : t.saved.save}: ${name}`;
@@ -20,7 +20,7 @@ export default function SaveButton({ id, name, variant = "overlay" }: { id: stri
         aria-pressed={on}
         aria-label={label}
         title={label}
-        onClick={() => toggle(id)}
+        onClick={() => toggle(id, price)}
         className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-line text-ink hover:bg-surface"
       >
         {icon}
@@ -33,7 +33,7 @@ export default function SaveButton({ id, name, variant = "overlay" }: { id: stri
       aria-pressed={on}
       aria-label={label}
       title={label}
-      onClick={() => toggle(id)}
+      onClick={() => toggle(id, price)}
       className="inline-flex h-12 w-12 items-center justify-center"
     >
       <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white">{icon}</span>
