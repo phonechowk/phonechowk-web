@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { useFormStatus } from "react-dom";
 
 // A submit button that SHOWS something happened: a spinner and a short "Working..." text,
@@ -21,29 +22,38 @@ export default function SubmitButton({
   confirm?: string; // ask "are you sure?" before sending
 }) {
   const { pending, data } = useFormStatus();
+  const btn = useRef<HTMLButtonElement>(null);
+  const dlg = useRef<HTMLDialogElement>(null);
+  const danger = className.includes("btn-danger");
   const mine = pending && (!name || data?.get(name) === value);
+  function remember(form: HTMLFormElement | null) {
+    if (form && name) {
+      let h = form.querySelector<HTMLInputElement>(`input[data-submit-field="${name}"]`);
+      if (!h) {
+        h = document.createElement("input");
+        h.type = "hidden";
+        h.name = name;
+        h.dataset.submitField = name;
+        form.appendChild(h);
+      }
+      h.value = value ?? "";
+    }
+  }
   return (
+    <>
     <button
+      ref={btn}
       type="submit"
       aria-disabled={pending}
       className={`${className} ${pending && !mine ? "opacity-50" : ""} ${mine ? "cursor-wait" : ""}`}
       onClick={(e) => {
         if (pending) return e.preventDefault();
-        if (confirm && !window.confirm(confirm)) return e.preventDefault();
-        // Remember WHICH button was tapped. (The browser's own button name/value is not passed on
-        // reliably to server actions, so we copy it into a hidden field of the form.)
-        const form = e.currentTarget.form;
-        if (form && name) {
-          let h = form.querySelector<HTMLInputElement>(`input[data-submit-field="${name}"]`);
-          if (!h) {
-            h = document.createElement("input");
-            h.type = "hidden";
-            h.name = name;
-            h.dataset.submitField = name;
-            form.appendChild(h);
-          }
-          h.value = value ?? "";
+        if (confirm) {
+          e.preventDefault();
+          dlg.current?.showModal(); // themed "are you sure?" sheet, not the grey browser box
+          return;
         }
+        remember(e.currentTarget.form);
       }}
     >
       {mine ? (
@@ -55,5 +65,31 @@ export default function SubmitButton({
         children
       )}
     </button>
+    {confirm && (
+      <dialog
+        ref={dlg}
+        aria-labelledby="confirm-title"
+        className="m-0 mt-auto w-full max-w-none rounded-t-2xl border border-line bg-bg p-5 text-ink backdrop:bg-black/60 sm:m-auto sm:max-w-sm sm:rounded-2xl"
+        onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}
+      >
+        <p id="confirm-title" className="m-0 text-lg font-extrabold">{confirm}</p>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <button type="button" className="btn-ghost" onClick={() => dlg.current?.close()}>Cancel</button>
+          <button
+            type="button"
+            className={danger ? "btn-danger" : "btn"}
+            onClick={() => {
+              dlg.current?.close();
+              const form = btn.current?.form ?? null;
+              remember(form);
+              form?.requestSubmit(btn.current);
+            }}
+          >
+            {danger ? "Yes, delete" : "Yes, continue"}
+          </button>
+        </div>
+      </dialog>
+    )}
+    </>
   );
 }

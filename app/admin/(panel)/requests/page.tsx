@@ -127,11 +127,11 @@ export default async function AdminRequests({ searchParams }: { searchParams: Se
             <div className="mt-3 flex flex-wrap gap-2">
               <form action={closeRequest}>
                 <input type="hidden" name="id" value={r.id} />
-                <SubmitButton className="btn-ghost" pendingText="Closing...">Close</SubmitButton>
+                <SubmitButton className="btn-ghost" pendingText="Closing..." confirm="Close this request? It will leave the open list.">Close</SubmitButton>
               </form>
               <form action={deleteRequest}>
                 <input type="hidden" name="id" value={r.id} />
-                <SubmitButton className="btn-ghost" pendingText="Deleting..." confirm="Delete this for good?">Delete</SubmitButton>
+                <SubmitButton className="btn-danger" pendingText="Deleting..." confirm="Delete this request for good?">Delete</SubmitButton>
               </form>
             </div>
           </li>
@@ -140,7 +140,7 @@ export default async function AdminRequests({ searchParams }: { searchParams: Se
 
       {(oldRes.count ?? 0) > 0 && (
         <form action={purgeExpired} className="mt-8">
-          <SubmitButton className="btn-ghost" pendingText="Deleting..." confirm="Delete all expired requests for good?">{`Delete ${oldRes.count} expired request(s)`}</SubmitButton>
+          <SubmitButton className="btn-danger" pendingText="Deleting..." confirm="Delete all expired requests for good?">{`Delete ${oldRes.count} expired request(s)`}</SubmitButton>
         </form>
       )}
     </div>
