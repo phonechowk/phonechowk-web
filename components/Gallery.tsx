@@ -90,7 +90,7 @@ export default function Gallery({ images, name, videoId = null }: { images: stri
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
-                className="absolute left-0 top-1/2 aspect-video w-full -translate-y-1/2 border-0"
+                className="absolute inset-0 h-full w-full border-0"
               />
             ) : (
               <button type="button" onClick={() => setPlaying(true)} aria-label={g.playVideo} className="absolute inset-0 flex items-center justify-center">
