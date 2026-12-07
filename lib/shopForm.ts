@@ -1,6 +1,7 @@
 // Server-side checks for the shop forms. Pure functions (no database), so they are easy to test.
 // The browser also checks, but never trust the browser: these run on the server.
 
+import { youtubeId } from "@/lib/youtube";
 import { safeUrl } from "@/lib/format";
 import { CHECKS, isLock, isOrigin, type Check, type Lock, type Origin } from "@/lib/phoneDetails";
 
@@ -79,6 +80,7 @@ export type ListingInput = {
   accessories: string | null;
   warranty: string | null;
   description: string | null;
+  videoId: string | null;
   imei: string | null;
 };
 
@@ -113,6 +115,9 @@ export function parseListingForm(fd: FormData): Parsed<ListingInput> {
   if (compareRaw && (comparePkr === null || comparePkr <= pricePkr || pricePkr < comparePkr * 0.1)) return bad("ph_compare");
   if (batteryRaw && battery === null) return bad("ph_battery");
   if (imeiRaw && !/^[0-9]{15}$/.test(imeiRaw)) return bad("ph_imei");
+  const videoRaw = String(fd.get("video_url") ?? "").trim();
+  const videoId = youtubeId(videoRaw);
+  if (videoRaw && !videoId) return bad("ph_video");
 
   return { ok: true, value: {
     brandId,
@@ -132,6 +137,7 @@ export function parseListingForm(fd: FormData): Parsed<ListingInput> {
     accessories: text(fd.get("accessories"), 150) || null,
     warranty: text(fd.get("warranty"), 100) || null,
     description: multiline(fd.get("description"), 1000) || null,
+    videoId,
     imei: imeiRaw || null,
   } };
 }

@@ -4,6 +4,7 @@ import PriceFields from "@/components/PriceFields";
 import SelectField from "@/components/SelectField";
 import TickGroup from "@/components/TickGroup";
 import SubmitButton from "@/components/SubmitButton";
+import { youtubeLink } from "@/lib/youtube";
 import { LOCKS, ORIGINS, type Check } from "@/lib/phoneDetails";
 import { fmt, t } from "@/lib/strings";
 
@@ -26,6 +27,7 @@ export type FormListing = {
   accessories: string | null;
   warranty_note: string | null;
   description: string | null;
+  video_id: string | null;
   status: string;
   imei: string | null;
 };
@@ -131,6 +133,22 @@ export default function ListingForm({
       <div>
         <label className="label" htmlFor="description">{s.description}</label>
         <textarea id="description" name="description" rows={4} maxLength={1000} defaultValue={src?.description ?? ""} className="field" />
+      </div>
+      <div>
+        <label className="label" htmlFor="video_url">{s.videoLabel}</label>
+        <input
+          id="video_url"
+          name="video_url"
+          inputMode="url"
+          autoComplete="off"
+          maxLength={200}
+          pattern="(https?://)?([a-zA-Z0-9-]+\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)/.+"
+          data-error={s.errors.ph_video}
+          placeholder="https://youtu.be/..."
+          defaultValue={src?.video_id ? youtubeLink(src.video_id) : ""}
+          className="field"
+        />
+        <p className="m-0 mt-1 text-sm text-muted">{s.videoHint}</p>
       </div>
       <div>
         <label className="label" htmlFor="imei">{s.imei}</label>

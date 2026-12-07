@@ -7,18 +7,27 @@ import { fmt, t } from "@/lib/strings";
 // 1) A strip you SWIPE sideways (up to 5 photos).
 // 2) Tap a photo to open it full screen, where you can swipe between photos and ZOOM
 //    (double-tap, the zoom button, or pinch). Zoomed photos can be dragged around.
-export default function Gallery({ images, name }: { images: string[]; name: string }) {
+export default function Gallery({ images, name, videoId = null }: { images: string[]; name: string; videoId?: string | null }) {
   const g = t.listing.gallery;
   const stripRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const [viewer, setViewer] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  // Photos first, then one video slide (if the shop added a YouTube link).
+  const total = images.length + (videoId ? 1 : 0);
+  const onVideo = Boolean(videoId) && current === images.length;
+
+  // Swiping away from the video stops it.
+  useEffect(() => {
+    if (!onVideo) setPlaying(false);
+  }, [onVideo]);
 
   function onStripScroll() {
     const el = stripRef.current;
     const first = el?.children[0] as HTMLElement | undefined;
     if (!el || !first) return;
     const step = first.getBoundingClientRect().width + 12; // photo width + gap
-    setCurrent(Math.min(images.length - 1, Math.max(0, Math.round(el.scrollLeft / step))));
+    setCurrent(Math.min(total - 1, Math.max(0, Math.round(el.scrollLeft / step))));
   }
 
   // Arrow buttons (for computers; phones swipe).
@@ -27,7 +36,7 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
     const first = el?.children[0] as HTMLElement | undefined;
     if (!el || !first) return;
     const w = first.getBoundingClientRect().width + 12;
-    const next = Math.min(images.length - 1, Math.max(0, current + dir));
+    const next = Math.min(total - 1, Math.max(0, current + dir));
     el.scrollTo({ left: next * w, behavior: "smooth" });
   }
   const arrow =
@@ -36,10 +45,10 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
   return (
     <div>
       <div className="relative">
-      {images.length > 1 && (
+      {total > 1 && (
         <>
           <button type="button" onClick={() => step(-1)} disabled={current === 0} aria-label={g.prev} className={`${arrow} left-2`}>&lsaquo;</button>
-          <button type="button" onClick={() => step(1)} disabled={current >= images.length - 1} aria-label={g.next} className={`${arrow} right-2`}>&rsaquo;</button>
+          <button type="button" onClick={() => step(1)} disabled={current >= total - 1} aria-label={g.next} className={`${arrow} right-2`}>&rsaquo;</button>
         </>
       )}
       <div
@@ -69,12 +78,41 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
             />
           </button>
         ))}
+        {videoId && (
+          <div
+            aria-label={fmt(g.videoSlide, { n: images.length + 1, total })}
+            className="relative aspect-square w-[92%] shrink-0 snap-center overflow-hidden rounded-2xl border border-line bg-black sm:w-full"
+          >
+            {playing && onVideo ? (
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&playsinline=1`}
+                title={`${name}, ${g.video}`}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="absolute left-0 top-1/2 aspect-video w-full -translate-y-1/2 border-0"
+              />
+            ) : (
+              <button type="button" onClick={() => setPlaying(true)} aria-label={g.playVideo} className="absolute inset-0 flex items-center justify-center">
+                {/* The player loads only after a tap, so the page stays light on slow mobile data */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`} alt="" aria-hidden="true" loading="lazy" decoding="async" className="relative aspect-video w-full object-cover" />
+                <span aria-hidden="true" className="absolute inline-flex h-16 w-16 items-center justify-center rounded-full bg-black/70 text-white">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                </span>
+                <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white">{g.video}</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
       </div>
 
-      {images.length > 1 && (
+      {total > 1 && (
         <p role="status" className="m-0 mt-1 text-center text-sm font-semibold text-muted">
-          {fmt(g.photoOf, { n: current + 1, total: images.length })}
+          {onVideo ? g.video : fmt(g.photoOf, { n: current + 1, total: images.length })}
         </p>
       )}
 

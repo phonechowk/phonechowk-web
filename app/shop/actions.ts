@@ -248,6 +248,7 @@ export async function createListing(formData: FormData) {
       accessories: input.accessories,
       warranty_note: input.warranty,
       description: input.description,
+      video_id: input.videoId,
       status: "draft",
     })
     .select("id")
@@ -328,6 +329,7 @@ export async function updateListing(formData: FormData) {
     accessories: input.accessories,
     warranty_note: input.warranty,
     description: input.description,
+    video_id: input.videoId,
     last_confirmed_at: new Date().toISOString(),
   };
   if (publish && current.status === "draft") patch.status = "active";

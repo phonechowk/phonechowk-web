@@ -91,8 +91,8 @@ export default async function ListingPage({ params }: { params: Params }) {
 
       <div className="grid gap-8 md:grid-cols-2">
         <div>
-          {l.images.length > 0 ? (
-            <Gallery images={l.images} name={name} />
+          {l.images.length > 0 || l.videoId ? (
+            <Gallery images={l.images} name={name} videoId={l.videoId} />
           ) : (
             <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-line">
               <PhoneArt label={t.listing.noPhoto} />
