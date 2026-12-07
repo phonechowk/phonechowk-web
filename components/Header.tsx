@@ -32,10 +32,10 @@ export default async function Header() {
           <Link href={signedIn ? "/shop" : "/shop/login"} className="btn-ghost !px-4 max-sm:!border-brand max-sm:!bg-brand max-sm:!text-[#14181f] sm:!px-4">
             {signedIn ? t.nav.myShop : t.nav.shopLogin}
           </Link>
+          <RequestPhone variant="text" className="max-sm:hidden" />
           <a href="/#join" className="btn hidden sm:inline-flex !px-4">
             {t.nav.join}
           </a>
-          <RequestPhone variant="text" className="max-sm:hidden" />
           <SavedLink className="max-sm:hidden" />
         </nav>
       </div>

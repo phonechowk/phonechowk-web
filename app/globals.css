@@ -57,6 +57,39 @@ summary:focus-visible {
   display: none;
 }
 
+/* Slim scrollbar like iPhone: no arrows, only a thin bar that fades in when you hover or scroll */
+dialog,
+[role="listbox"] {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+dialog:hover,
+[role="listbox"]:hover {
+  scrollbar-color: rgba(128,128,128,0.55) transparent;
+}
+dialog::-webkit-scrollbar,
+[role="listbox"]::-webkit-scrollbar {
+  width: 6px;
+}
+dialog::-webkit-scrollbar-button,
+[role="listbox"]::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+}
+dialog::-webkit-scrollbar-track,
+[role="listbox"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+dialog::-webkit-scrollbar-thumb,
+[role="listbox"]::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: transparent;
+}
+dialog:hover::-webkit-scrollbar-thumb,
+[role="listbox"]:hover::-webkit-scrollbar-thumb {
+  background: rgba(128,128,128,0.55);
+}
+
 @layer components {
   .btn {
     @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 py-3 text-base font-bold text-[#14181f] no-underline hover:brightness-95;

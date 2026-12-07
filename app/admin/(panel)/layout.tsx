@@ -43,7 +43,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   return (
     <div className="mx-auto max-w-[60rem] px-5 py-6">
-      <nav aria-label="Admin" className="no-scrollbar -mx-5 mb-6 flex items-center gap-2 overflow-x-auto border-b border-line px-5 pb-4 sm:mx-0 sm:px-0">
+      <nav aria-label="Admin" className="no-scrollbar -mx-5 mb-6 flex items-center gap-2 overflow-x-auto border-b border-line px-5 pb-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         <Link href="/admin" className="btn-ghost shrink-0">Dashboard</Link>
         <Link href="/admin/shops" className="btn-ghost shrink-0">Shops</Link>
         <Link href="/admin/listings" className="btn-ghost shrink-0">Listings</Link>

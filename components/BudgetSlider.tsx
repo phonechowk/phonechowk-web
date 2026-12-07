@@ -17,13 +17,21 @@ export default function BudgetSlider({ idBase }: { idBase: string }) {
   const [hiText, setHiText] = useState(fmtNum(60000));
   const track = useRef<HTMLDivElement>(null);
 
-  const pct = (v: number) => ((v - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN)) * 100;
+  // Curved scale: cheap prices get more room on the bar, so 20,000 and 60,000 are not squashed together.
+  const pct = (v: number) => Math.sqrt((v - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN)) * 100;
   const setLow = useCallback((v: number) => { const n = clamp(snap(v), BUDGET_MIN, hi - BUDGET_STEP); setLo(n); setLoText(fmtNum(n)); }, [hi]);
   const setHigh = useCallback((v: number) => { const n = clamp(snap(v), lo + BUDGET_STEP, BUDGET_MAX); setHi(n); setHiText(fmtNum(n)); }, [lo]);
 
   function fromPointer(e: React.PointerEvent): number {
     const r = track.current!.getBoundingClientRect();
-    return BUDGET_MIN + clamp((e.clientX - r.left) / r.width, 0, 1) * (BUDGET_MAX - BUDGET_MIN);
+    const p = clamp((e.clientX - r.left) / r.width, 0, 1);
+    return BUDGET_MIN + p * p * (BUDGET_MAX - BUDGET_MIN);
+  }
+  // Click or tap anywhere on the bar: the nearest dot jumps there.
+  function jump(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.target !== e.currentTarget && !(e.target as HTMLElement).hasAttribute("data-bar")) return;
+    const v = fromPointer(e);
+    (Math.abs(v - lo) <= Math.abs(v - hi) ? setLow : setHigh)(v);
   }
   function drag(which: "lo" | "hi") {
     return {
@@ -55,7 +63,7 @@ export default function BudgetSlider({ idBase }: { idBase: string }) {
     if (which === "hi" && n < lo + BUDGET_STEP) setHiText(fmtNum(clamp(snap(n), lo + BUDGET_STEP, BUDGET_MAX)));
   }
 
-  const thumb = "absolute top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full outline-none focus-visible:[&>span]:ring-4 focus-visible:[&>span]:ring-[#FF8A3D]/50";
+  const thumb = "absolute cursor-grab active:cursor-grabbing top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full outline-none focus-visible:[&>span]:ring-4 focus-visible:[&>span]:ring-[#FF8A3D]/50";
   const dot = "block h-7 w-7 rounded-full border-4 border-brand bg-white shadow";
 
   return (
@@ -100,9 +108,9 @@ export default function BudgetSlider({ idBase }: { idBase: string }) {
       </div>
 
       <div className="px-6 pb-1 pt-3">
-        <div ref={track} className="relative h-12">
-          <div aria-hidden="true" className="absolute left-0 right-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-line" />
-          <div aria-hidden="true" className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-brand" style={{ left: `${pct(lo)}%`, width: `${pct(hi) - pct(lo)}%` }} />
+        <div ref={track} onPointerDown={jump} className="relative h-12 cursor-pointer">
+          <div aria-hidden="true" data-bar className="absolute left-0 right-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-line" />
+          <div aria-hidden="true" data-bar className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-brand" style={{ left: `${pct(lo)}%`, width: `${pct(hi) - pct(lo)}%` }} />
           <button
             type="button"
             role="slider"
