@@ -35,7 +35,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <h1 className="m-0 text-2xl font-extrabold">No access</h1>
         <p className="mb-4 mt-2 text-muted">This login is not an admin. Ask the owner to add it to the admin list.</p>
         <form action={signOut}>
-          <button type="submit" className="btn-ghost">Log out</button>
+          <button type="submit" className="btn-ghost !px-3">Log out</button>
         </form>
       </div>
     );
@@ -43,17 +43,17 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   return (
     <div className="mx-auto max-w-[60rem] px-5 py-6">
-      <nav aria-label="Admin" className="no-scrollbar -mx-5 mb-6 flex items-center gap-2 overflow-x-auto border-b border-line px-5 pb-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-        <Link href="/admin" className="btn-ghost shrink-0">Dashboard</Link>
-        <Link href="/admin/shops" className="btn-ghost shrink-0">Shops</Link>
-        <Link href="/admin/listings" className="btn-ghost shrink-0">Listings</Link>
-        <Link href="/admin/reports" className="btn-ghost shrink-0">Reports</Link>
-        <Link href="/admin/requests" className="btn-ghost shrink-0">Requests</Link>
-        <Link href="/admin/logins" className="btn-ghost shrink-0">Logins</Link>
-        <Link href="/admin/log" className="btn-ghost shrink-0">Activity</Link>
-        <Link href="/admin/catalog" className="btn-ghost shrink-0">Catalog</Link>
+      <nav aria-label="Admin" className="no-scrollbar -mx-5 mb-6 flex items-center gap-1.5 overflow-x-auto border-b border-line px-5 pb-4 sm:mx-0 sm:px-0">
+        <Link href="/admin" className="btn-ghost shrink-0 !px-3">Dashboard</Link>
+        <Link href="/admin/shops" className="btn-ghost shrink-0 !px-3">Shops</Link>
+        <Link href="/admin/listings" className="btn-ghost shrink-0 !px-3">Listings</Link>
+        <Link href="/admin/reports" className="btn-ghost shrink-0 !px-3">Reports</Link>
+        <Link href="/admin/requests" className="btn-ghost shrink-0 !px-3">Requests</Link>
+        <Link href="/admin/logins" className="btn-ghost shrink-0 !px-3">Logins</Link>
+        <Link href="/admin/log" className="btn-ghost shrink-0 !px-3">Activity</Link>
+        <Link href="/admin/catalog" className="btn-ghost shrink-0 !px-3">Catalog</Link>
         <form action={signOut} className="ml-auto shrink-0">
-          <button type="submit" className="btn-ghost">Log out</button>
+          <button type="submit" className="btn-ghost !px-3">Log out</button>
         </form>
       </nav>
       {children}
