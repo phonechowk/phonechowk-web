@@ -3,14 +3,13 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Pill from "./Pill";
-import { distanceKm } from "@/lib/pk-cities";
+import { NEAR_KM, distanceKm } from "@/lib/pk-cities";
 import { fmt, t } from "@/lib/strings";
 
 type C = { slug: string; name: string; lat: number; lng: number };
 type Near = { slug: string; name: string; km: number };
 
-// How far counts as "near", and how many areas we list. Change here.
-export const NEAR_KM = 40;
+// How many nearby areas we list (the distance, NEAR_KM, lives in lib/pk-cities.ts).
 const MAX_NEAR = 4;
 const KEY = "pc-nearby";
 

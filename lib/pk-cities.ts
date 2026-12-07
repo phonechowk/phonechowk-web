@@ -32,3 +32,6 @@ export function distanceKm(a: [number, number], b: [number, number]): number {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLng / 2) ** 2;
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 }
+
+// A city this close (in km) counts as "nearby": used by Phones near me and by phone requests.
+export const NEAR_KM = 40;

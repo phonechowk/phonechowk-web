@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import RequestPhone from "@/components/RequestPhone";
 import SavedLink from "@/components/SavedLink";
 import { t } from "@/lib/strings";
 
@@ -19,7 +20,10 @@ export default async function Header() {
               <img src="/phonechowk-header-light.svg" alt="PhoneChowk" width={175} height={40} className="block h-10 w-auto" />
             </picture>
           </a>
-          <SavedLink className="sm:hidden" />
+          <div className="flex items-center gap-2 sm:hidden">
+            <RequestPhone variant="icon" />
+            <SavedLink />
+          </div>
         </div>
         <nav className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
           <Link href="/phones" className="btn-ghost !px-4">
@@ -31,6 +35,7 @@ export default async function Header() {
           <a href="/#join" className="btn hidden sm:inline-flex !px-4">
             {t.nav.join}
           </a>
+          <RequestPhone variant="text" className="max-sm:hidden" />
           <SavedLink className="max-sm:hidden" />
         </nav>
       </div>

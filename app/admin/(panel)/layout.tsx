@@ -48,6 +48,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <Link href="/admin/shops" className="btn-ghost shrink-0">Shops</Link>
         <Link href="/admin/listings" className="btn-ghost shrink-0">Listings</Link>
         <Link href="/admin/reports" className="btn-ghost shrink-0">Reports</Link>
+        <Link href="/admin/requests" className="btn-ghost shrink-0">Requests</Link>
         <Link href="/admin/logins" className="btn-ghost shrink-0">Logins</Link>
         <Link href="/admin/log" className="btn-ghost shrink-0">Activity</Link>
         <Link href="/admin/catalog" className="btn-ghost shrink-0">Catalog</Link>

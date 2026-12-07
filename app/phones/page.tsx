@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import CityMemory from "@/components/CityMemory";
 import InstallApp from "@/components/InstallApp";
+import RequestPhone from "@/components/RequestPhone";
 import FilterBar from "@/components/FilterBar";
 import ListingCard from "@/components/ListingCard";
 import { parseFilters } from "@/lib/filters";
@@ -54,6 +55,11 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
             {city && !hasActiveFilters({ ...filters, city: undefined }) ? t.location.emptyCityHint : t.browse.emptyHint}
           </p>
           <a href={city ? "/phones?city=all" : "/phones"} className="btn">{city ? t.location.seeAll : t.browse.reset}</a>
+          <div className="mx-auto mt-6 max-w-sm border-t border-line pt-5">
+            <p className="m-0 font-bold">{t.request.emptyTitle}</p>
+            <p className="mb-3 mt-1 text-sm text-muted">{t.request.emptyText}</p>
+            <RequestPhone variant="card" defaultModel={filters.q ?? ""} />
+          </div>
         </div>
       ) : (
         <>

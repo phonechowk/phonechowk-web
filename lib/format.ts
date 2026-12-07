@@ -61,6 +61,8 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 
 // A phone not confirmed for this many days is hidden from buyers until the shop taps "Still available".
 export const EXPIRY_DAYS = 30;
+// How long a "Request a phone" stays active. Change this one number (for example to 30).
+export const REQUEST_DAYS = 60;
 
 // "09:00" -> "9:00 AM"
 export function fmtTime(hhmm: string): string {

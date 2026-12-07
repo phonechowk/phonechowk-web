@@ -9,6 +9,7 @@ const TABS = [
   ["listing", "Phones"],
   ["report", "Reports"],
   ["login", "Logins"],
+  ["request", "Requests"],
 ] as const;
 
 const WORDS: Record<string, string> = {
@@ -21,6 +22,10 @@ const WORDS: Record<string, string> = {
   listing_restored: "Restored phone",
   report_closed: "Closed a report",
   report_reopened: "Opened a report again",
+  request_notified: "Marked a phone request as messaged",
+  request_closed: "Closed a phone request",
+  request_deleted: "Deleted a phone request",
+  requests_purged: "Deleted expired phone requests",
   login_created: "Created a shop login",
   password_reset: "Reset a shop password",
   logged_out: "Logged a shopkeeper out of all devices",

@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type LogEntry = {
   action: string;
-  type: "shop" | "listing" | "report" | "login";
+  type: "shop" | "listing" | "report" | "login" | "request";
   id?: string;
   label?: string;
   detail?: string;
