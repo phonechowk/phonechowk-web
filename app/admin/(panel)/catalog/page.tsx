@@ -1,6 +1,6 @@
-import SelectField from "@/components/SelectField";
+import Form from "@/components/Form";
 import { createSessionClient } from "@/lib/session";
-import { addBrand, addCity, addModel, removeModel, setCityActive } from "./actions";
+import { addBrand, addCity, setCityActive } from "./actions";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -10,8 +10,6 @@ const OK: Record<string, string> = {
   city_on: "City switched on. It now shows in the website filters.",
   city_off: "City switched off.",
   brand_added: "Brand added.",
-  model_added: "Model added.",
-  model_removed: "Model removed.",
 };
 const ERR: Record<string, string> = {
   bad_name: "Use 2 to 40 characters: English letters, numbers, spaces, . + or -",
@@ -30,18 +28,10 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
   const err = ERR[first(sp.err) ?? ""];
 
   const supabase = await createSessionClient();
-  const [cities, brands, models] = await Promise.all([
+  const [cities, brands] = await Promise.all([
     supabase.from("cities").select("id, name, slug, is_active").order("name"),
     supabase.from("brands").select("id, name, slug").order("name"),
-    supabase.from("models").select("id, name, brand_id").order("name"),
   ]);
-
-  const modelsByBrand = new Map<number, { id: number; name: string }[]>();
-  for (const m of models.data ?? []) {
-    const list = modelsByBrand.get(m.brand_id) ?? [];
-    list.push({ id: m.id, name: m.name });
-    modelsByBrand.set(m.brand_id, list);
-  }
 
   const card = "rounded-2xl border border-line bg-surface p-4";
 
@@ -72,72 +62,26 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
             </li>
           ))}
         </ul>
-        <form action={addCity} className="mt-4 flex flex-wrap items-end gap-3">
+        <Form action={addCity} className="mt-4 flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1 basis-48">
             <label className="label" htmlFor="city-name">New city</label>
-            <input id="city-name" name="name" required minLength={2} maxLength={40} className="field" placeholder="Karachi" />
+            <input id="city-name" name="name" required minLength={2} maxLength={40} className="field" placeholder="Karachi" data-error="Type the city name (at least 2 letters)." />
           </div>
           <button type="submit" className="btn">Add city</button>
-        </form>
+        </Form>
       </section>
 
       <section className={card}>
         <h2 className="m-0 text-xl font-bold">Brands</h2>
+        <p className="mb-1 mt-1 text-sm text-muted">Shops type the model themselves, so you only manage brands here.</p>
         <p className="mb-3 mt-1 text-sm text-muted">{(brands.data ?? []).map((b) => b.name).join(", ")}</p>
-        <form action={addBrand} className="flex flex-wrap items-end gap-3">
+        <Form action={addBrand} className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1 basis-48">
             <label className="label" htmlFor="brand-name">New brand</label>
-            <input id="brand-name" name="name" required minLength={2} maxLength={40} className="field" placeholder="Motorola" />
+            <input id="brand-name" name="name" required minLength={2} maxLength={40} className="field" placeholder="Motorola" data-error="Type the brand name (at least 2 letters)." />
           </div>
           <button type="submit" className="btn">Add brand</button>
-        </form>
-      </section>
-
-      <section className={card}>
-        <h2 className="m-0 text-xl font-bold">Models</h2>
-        {models.error ? (
-          <p role="alert" className="mb-0 mt-2 rounded-xl border border-dashed border-brand bg-soft p-3 font-semibold">
-            The models table is missing. Run the SQL file sql/002_admin_models_demo.sql in Supabase first.
-          </p>
-        ) : (
-          <>
-            <p className="mb-3 mt-1 text-sm text-muted">Shops will pick a model from this list when they add a phone.</p>
-            <form action={addModel} className="mb-4 grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
-              <SelectField
-                name="brand_id"
-                label="Brand"
-                options={(brands.data ?? []).map((b) => ({ value: String(b.id), label: b.name }))}
-              />
-              <div>
-                <label className="label" htmlFor="model-name">Model name</label>
-                <input id="model-name" name="name" required minLength={2} maxLength={40} className="field" placeholder="Galaxy A34" />
-              </div>
-              <button type="submit" className="btn">Add model</button>
-            </form>
-
-            {(brands.data ?? [])
-              .filter((b) => modelsByBrand.has(b.id))
-              .map((b) => (
-                <div key={b.id} className="mb-3">
-                  <h3 className="m-0 mb-1 text-base font-bold">{b.name}</h3>
-                  <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-                    {(modelsByBrand.get(b.id) ?? []).map((m) => (
-                      <li key={m.id}>
-                        <form action={removeModel} className="inline-flex items-center gap-1 rounded-full border border-line bg-bg py-1 pl-4 pr-1 text-sm font-semibold">
-                          {m.name}
-                          <input type="hidden" name="id" value={m.id} />
-                          <button type="submit" aria-label={`Remove ${b.name} ${m.name}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-soft">
-                            &times;
-                          </button>
-                        </form>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            {(models.data ?? []).length === 0 && <p className="m-0 text-sm text-muted">No models yet.</p>}
-          </>
-        )}
+        </Form>
       </section>
     </div>
   );

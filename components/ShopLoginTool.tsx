@@ -1,5 +1,6 @@
 "use client";
 
+import Form from "@/components/Form";
 import { useActionState, useState } from "react";
 import SubmitButton from "@/components/SubmitButton";
 import { shopLogin, type LoginState } from "@/app/admin/(panel)/logins/actions";
@@ -50,7 +51,7 @@ export default function ShopLoginTool({ origin }: { origin: string }) {
         {tab("logout", "Log out")}
       </div>
 
-      <form action={action} className="mt-4 grid gap-3">
+      <Form action={action} className="mt-4 grid gap-3">
         <input type="hidden" name="mode" value={mode} />
         {state.err && (
           <p role="alert" className="m-0 rounded-xl border border-line bg-surface p-3 font-semibold">{ERRORS[state.err]}</p>
@@ -82,7 +83,7 @@ export default function ShopLoginTool({ origin }: { origin: string }) {
         </div>
         )}
         <SubmitButton pendingText="Working..." className="btn w-full">{mode === "create" ? "Create login" : mode === "reset" ? "Set new password" : "Log out everywhere"}</SubmitButton>
-      </form>
+      </Form>
 
       {state.ok && state.mode === "logout" && (
         <p role="status" className="mt-5 rounded-2xl border border-brand bg-soft p-4 font-bold">
