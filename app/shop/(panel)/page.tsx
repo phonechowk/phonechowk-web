@@ -1,5 +1,6 @@
 import SearchButton from "@/components/SearchButton";
 import Link from "next/link";
+import TabLink from "@/components/TabLink";
 import Badge from "@/components/Badge";
 import FormNotice from "@/components/FormNotice";
 import DeletePhone from "@/components/DeletePhone";
@@ -171,14 +172,14 @@ export default async function ShopHome({ searchParams }: { searchParams: SearchP
                   if (x) params.set("status", x);
                   const label = !x ? s.filterAll : x === "draft" ? s.statusDraft : t.status[x];
                   return (
-                    <Link
+                    <TabLink
                       key={x ?? "all"}
                       href={params.toString() ? `/shop?${params}` : "/shop"}
-                      aria-current={x === statusFilter ? "page" : undefined}
-                      className={`inline-flex min-h-12 shrink-0 items-center rounded-full border-2 px-4 text-sm font-semibold no-underline ${x === statusFilter ? "border-brand bg-soft" : "border-line"}`}
+                      selected={x === statusFilter}
+                      className="min-h-12"
                     >
                       {label}
-                    </Link>
+                    </TabLink>
                   );
                 })}
               </div>

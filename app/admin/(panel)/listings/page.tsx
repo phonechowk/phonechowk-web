@@ -1,5 +1,6 @@
 import SearchButton from "@/components/SearchButton";
 import Link from "next/link";
+import TabLink from "@/components/TabLink";
 import RemoveListing from "@/components/RemoveListing";
 import SubmitButton from "@/components/SubmitButton";
 import { formatPkr } from "@/lib/format";
@@ -50,10 +51,9 @@ export default async function AdminListings({ searchParams }: { searchParams: Se
       {q && <p className="m-0 mt-2 text-sm text-muted">Showing phones matching &ldquo;{q}&rdquo; in every status. <Link href="/admin/listings" className="font-semibold text-link underline">Clear search</Link></p>}
       <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
         {TABS.map((x) => (
-          <Link key={x[0]} href={`/admin/listings?status=${x[0]}`} aria-current={!q && x[0] === tab[0] ? "page" : undefined}
-            className={`shrink-0 rounded-full border-2 px-4 py-3 text-sm font-semibold no-underline ${!q && x[0] === tab[0] ? "border-brand bg-soft" : "border-line"}`}>
+          <TabLink key={x[0]} href={`/admin/listings?status=${x[0]}`} selected={!q && x[0] === tab[0]} className="min-h-12">
             {x[1]}
-          </Link>
+          </TabLink>
         ))}
       </div>
       {msg && <p role="status" className="mt-4 rounded-xl border border-line bg-surface p-4 font-semibold">{msg}</p>}

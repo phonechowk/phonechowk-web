@@ -1,5 +1,6 @@
 import SearchButton from "@/components/SearchButton";
 import Link from "next/link";
+import TabLink from "@/components/TabLink";
 import { createSessionClient } from "@/lib/session";
 import { cleanQuery, dbLike, words } from "@/lib/search";
 
@@ -36,10 +37,9 @@ export default async function AdminShops({ searchParams }: { searchParams: Searc
       )}
       <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
         {TABS.map((x) => (
-          <Link key={x} href={`/admin/shops?status=${x}`} aria-current={!q && x === tab ? "page" : undefined}
-            className={`shrink-0 rounded-full border-2 px-4 py-3 text-sm font-semibold capitalize no-underline ${!q && x === tab ? "border-brand bg-soft" : "border-line"}`}>
+          <TabLink key={x} href={`/admin/shops?status=${x}`} selected={!q && x === tab} className="min-h-12 capitalize">
             {x}
-          </Link>
+          </TabLink>
         ))}
       </div>
       {error && <p role="alert" className="mt-4 rounded-xl border border-line bg-surface p-4">Could not load shops.</p>}

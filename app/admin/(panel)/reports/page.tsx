@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TabLink from "@/components/TabLink";
 import RemoveListing from "@/components/RemoveListing";
 import SubmitButton from "@/components/SubmitButton";
 import { createSessionClient } from "@/lib/session";
@@ -37,10 +38,9 @@ export default async function AdminReports({ searchParams }: { searchParams: Sea
       <h1 className="m-0 text-3xl font-extrabold tracking-tight">Reports</h1>
       <div className="mt-4 flex gap-2">
         {[["Open", false], ["Closed", true]].map(([label, v]) => (
-          <Link key={String(label)} href={v ? "/admin/reports?status=resolved" : "/admin/reports"} aria-current={v === done ? "page" : undefined}
-            className={`rounded-full border-2 px-4 py-3 text-sm font-semibold no-underline ${v === done ? "border-brand bg-soft" : "border-line"}`}>
+          <TabLink key={String(label)} href={v ? "/admin/reports?status=resolved" : "/admin/reports"} selected={v === done} className="min-h-12">
             {String(label)}
-          </Link>
+          </TabLink>
         ))}
       </div>
       {msg && <p role="status" className="mt-4 rounded-xl border border-line bg-surface p-4 font-semibold">{msg}</p>}

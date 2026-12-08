@@ -3,6 +3,7 @@ import Dropdown from "./Dropdown";
 import Option from "./Option";
 import NearMe from "./NearMe";
 import Pill from "./Pill";
+import SideRow from "./SideRow";
 import SearchButton from "./SearchButton";
 import { CITY_COORDS } from "@/lib/pk-cities";
 import { LOCKS, ORIGINS } from "@/lib/phoneDetails";
@@ -40,21 +41,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     </details>
   );
 }
-function Row({ href, selected, children }: { href: string; selected: boolean; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      prefetch={false}
-      scroll={false}
-      aria-current={selected ? "true" : undefined}
-      className={`flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm no-underline hover:bg-soft ${selected ? "bg-soft font-bold text-ink" : "text-ink"}`}
-    >
-      <span aria-hidden="true" className={`h-4 w-4 shrink-0 rounded-full border-2 ${selected ? "border-brand bg-brand" : "border-line"}`} />
-      <span>{children}</span>
-    </Link>
-  );
-}
-
 export default function FilterBar({
   brands,
   cities,
@@ -109,22 +95,22 @@ export default function FilterBar({
         </div>
         {cities.length > 1 && (
           <Section title={t.browse.city}>
-            <Row href={buildHref(f, { city: "all" })} selected={!city}>{t.filters.all}</Row>
-            {cities.map((c) => <Row key={c.slug} href={buildHref(f, { city: c.slug })} selected={f.city === c.slug}>{c.name}</Row>)}
+            <SideRow group="side1" href={buildHref(f, { city: "all" })} selected={!city}>{t.filters.all}</SideRow>
+            {cities.map((c) => <SideRow group="side1" key={c.slug} href={buildHref(f, { city: c.slug })} selected={f.city === c.slug}>{c.name}</SideRow>)}
           </Section>
         )}
         <Section title={t.filters.brand}>
           <div className="grid">
-            <Row href={buildHref(f, { brand: null })} selected={!brand}>{t.filters.anyBrand}</Row>
-            {brands.map((b) => <Row key={b.slug} href={buildHref(f, { brand: b.slug })} selected={f.brand === b.slug}>{b.name}</Row>)}
+            <SideRow group="side2" href={buildHref(f, { brand: null })} selected={!brand}>{t.filters.anyBrand}</SideRow>
+            {brands.map((b) => <SideRow group="side2" key={b.slug} href={buildHref(f, { brand: b.slug })} selected={f.brand === b.slug}>{b.name}</SideRow>)}
           </div>
         </Section>
         <Section title={t.filters.price}>
-          <Row href={buildHref(f, { min: null, max: null })} selected={!hasPrice}>{t.filters.any}</Row>
+          <SideRow group="side3" href={buildHref(f, { min: null, max: null })} selected={!hasPrice}>{t.filters.any}</SideRow>
           {PRICE_PRESETS.map((p) => (
-            <Row key={`${p.min ?? 0}-${p.max ?? "up"}`} href={buildHref(f, { min: p.min ?? null, max: p.max ?? null })} selected={f.min === p.min && f.max === p.max}>
+            <SideRow group="side3" key={`${p.min ?? 0}-${p.max ?? "up"}`} href={buildHref(f, { min: p.min ?? null, max: p.max ?? null })} selected={f.min === p.min && f.max === p.max}>
               {priceLabel(p.min, p.max)}
-            </Row>
+            </SideRow>
           ))}
           <form method="get" action="/phones" className="mt-2 grid gap-2 px-2">
             {hidden(["min", "max"])}
@@ -142,31 +128,31 @@ export default function FilterBar({
           </form>
         </Section>
         <Section title={t.filters.storage}>
-          <Row href={buildHref(f, { storage: null })} selected={!f.storage}>{t.filters.anyStorage}</Row>
-          {STORAGE_OPTIONS.map((x) => <Row key={x} href={buildHref(f, { storage: x })} selected={f.storage === x}>{fmt(t.filters.storageOption, { n: x })}</Row>)}
+          <SideRow group="side4" href={buildHref(f, { storage: null })} selected={!f.storage}>{t.filters.anyStorage}</SideRow>
+          {STORAGE_OPTIONS.map((x) => <SideRow group="side4" key={x} href={buildHref(f, { storage: x })} selected={f.storage === x}>{fmt(t.filters.storageOption, { n: x })}</SideRow>)}
         </Section>
         <Section title={t.filters.ram}>
-          <Row href={buildHref(f, { ram: null })} selected={!f.ram}>{t.filters.any}</Row>
-          {RAM_OPTIONS.map((x) => <Row key={x} href={buildHref(f, { ram: x })} selected={f.ram === x}>{fmt(t.filters.ramOption, { n: x })}</Row>)}
+          <SideRow group="side5" href={buildHref(f, { ram: null })} selected={!f.ram}>{t.filters.any}</SideRow>
+          {RAM_OPTIONS.map((x) => <SideRow group="side5" key={x} href={buildHref(f, { ram: x })} selected={f.ram === x}>{fmt(t.filters.ramOption, { n: x })}</SideRow>)}
         </Section>
         <Section title={t.filters.condition}>
-          <Row href={buildHref(f, { condition: null })} selected={!f.condition}>{t.filters.anyCondition}</Row>
-          {CONDITION_OPTIONS.map((x) => <Row key={x} href={buildHref(f, { condition: x })} selected={f.condition === x}>{fmt(t.filters.conditionMin, { n: x })}</Row>)}
+          <SideRow group="side6" href={buildHref(f, { condition: null })} selected={!f.condition}>{t.filters.anyCondition}</SideRow>
+          {CONDITION_OPTIONS.map((x) => <SideRow group="side6" key={x} href={buildHref(f, { condition: x })} selected={f.condition === x}>{fmt(t.filters.conditionMin, { n: x })}</SideRow>)}
         </Section>
         <Section title="PTA">
-          <Row href={buildHref(f, { pta: null })} selected={!f.pta}>{t.filters.anyPta}</Row>
-          {PTA_VALUES.map((x) => <Row key={x} href={buildHref(f, { pta: x })} selected={f.pta === x}>{t.pta[x]}</Row>)}
+          <SideRow group="side7" href={buildHref(f, { pta: null })} selected={!f.pta}>{t.filters.anyPta}</SideRow>
+          {PTA_VALUES.map((x) => <SideRow group="side7" key={x} href={buildHref(f, { pta: x })} selected={f.pta === x}>{t.pta[x]}</SideRow>)}
         </Section>
         <Section title={t.details.lock}>
-          <Row href={buildHref(f, { lock: null })} selected={!f.lock}>{t.details.anyLock}</Row>
-          {LOCKS.map((x) => <Row key={x} href={buildHref(f, { lock: x })} selected={f.lock === x}>{t.details.locks[x]}</Row>)}
+          <SideRow group="side8" href={buildHref(f, { lock: null })} selected={!f.lock}>{t.details.anyLock}</SideRow>
+          {LOCKS.map((x) => <SideRow group="side8" key={x} href={buildHref(f, { lock: x })} selected={f.lock === x}>{t.details.locks[x]}</SideRow>)}
         </Section>
         <Section title={t.details.origin}>
-          <Row href={buildHref(f, { origin: null })} selected={!f.origin}>{t.details.anyOrigin}</Row>
-          {ORIGINS.map((x) => <Row key={x} href={buildHref(f, { origin: x })} selected={f.origin === x}>{t.details.origins[x]}</Row>)}
+          <SideRow group="side9" href={buildHref(f, { origin: null })} selected={!f.origin}>{t.details.anyOrigin}</SideRow>
+          {ORIGINS.map((x) => <SideRow group="side9" key={x} href={buildHref(f, { origin: x })} selected={f.origin === x}>{t.details.origins[x]}</SideRow>)}
         </Section>
         <Section title={t.filters.sort}>
-          {SORT_VALUES.map((x) => <Row key={x} href={buildHref(f, { sort: x })} selected={f.sort === x}>{t.sort[x]}</Row>)}
+          {SORT_VALUES.map((x) => <SideRow group="side10" key={x} href={buildHref(f, { sort: x })} selected={f.sort === x}>{t.sort[x]}</SideRow>)}
         </Section>
       </nav>
     );

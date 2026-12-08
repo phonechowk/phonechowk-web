@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TabLink from "@/components/TabLink";
 import { createSessionClient } from "@/lib/session";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -58,10 +59,9 @@ export default async function AdminLog({ searchParams }: { searchParams: SearchP
       <p className="mb-4 mt-2 max-w-xl text-muted">What admins did, newest first. Times are Pakistan time. Rows cannot be changed or deleted from the site.</p>
       <div className="no-scrollbar flex gap-2 overflow-x-auto">
         {TABS.map(([v, label]) => (
-          <Link key={v} href={v ? `/admin/log?type=${v}` : "/admin/log"} aria-current={v === type ? "page" : undefined}
-            className={`shrink-0 rounded-full border-2 px-4 py-3 text-sm font-semibold no-underline ${v === type ? "border-brand bg-soft" : "border-line"}`}>
+          <TabLink key={v} href={v ? `/admin/log?type=${v}` : "/admin/log"} selected={v === type} className="min-h-12">
             {label}
-          </Link>
+          </TabLink>
         ))}
       </div>
       {error && <p role="alert" className="mt-4 rounded-xl border border-line bg-surface p-4">Could not load the log. Run sql/012_admin_log.sql in Supabase first.</p>}
