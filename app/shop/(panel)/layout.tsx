@@ -20,7 +20,7 @@ export default async function ShopPanelLayout({ children }: { children: React.Re
   if (isAdmin === true) redirect("/admin");
 
   return (
-    <div className="mx-auto max-w-[72rem] px-5 py-6">
+    <div className="mx-auto max-w-[60rem] px-5 py-6">
       <nav aria-label="Shop" className="no-scrollbar -mx-5 mb-6 flex items-center gap-2 overflow-x-auto border-b border-line px-5 pb-4 sm:mx-0 sm:px-0">
         <Link href="/shop" className="btn-ghost shrink-0">{t.shop.navDashboard}</Link>
         <Link href="/shop/phones/new" className="btn-ghost shrink-0">{t.shop.navAdd}</Link>
