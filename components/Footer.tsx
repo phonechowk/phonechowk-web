@@ -7,7 +7,7 @@ export default async function Footer() {
   const signedIn = jar.getAll().some((c) => /^sb-.+-auth-token/.test(c.name));
   return (
     <footer className="border-t border-line py-7 text-sm text-muted">
-      <div className="mx-auto max-w-[60rem] px-5">
+      <div className="mx-auto max-w-[72rem] px-5">
         <p className="my-1.5">{t.footer.disclaimer}</p>
         <p className="my-1.5">
           <a className="text-ink underline" href="/">{t.footer.home}</a> &middot;{" "}

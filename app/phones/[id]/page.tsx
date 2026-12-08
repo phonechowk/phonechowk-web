@@ -80,7 +80,7 @@ export default async function ListingPage({ params }: { params: Params }) {
   }).replace(/</g, "\\u003c");
 
   return (
-    <div className="mx-auto max-w-[60rem] px-5 py-8">
+    <div className="mx-auto max-w-[72rem] px-5 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       {!hasSupabase && (
         <p role="note" className="mb-5 rounded-xl border border-dashed border-brand bg-soft px-4 py-3 font-semibold">

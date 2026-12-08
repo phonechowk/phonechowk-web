@@ -10,7 +10,7 @@ export default async function Header() {
   const signedIn = jar.getAll().some((c) => /^sb-.+-auth-token/.test(c.name));
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex max-w-[60rem] flex-wrap items-center justify-between gap-3 px-5 py-4">
+      <div className="mx-auto flex max-w-[72rem] flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
           {/* Plain <a>: "/" is the static landing page, not a Next.js route */}
           <a href="/" aria-label={t.nav.home}>

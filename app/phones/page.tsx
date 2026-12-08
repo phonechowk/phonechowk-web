@@ -29,7 +29,7 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
   const heading = city ? fmt(t.browse.headingIn, { city: city.name }) : t.browse.headingAll;
 
   return (
-    <div className="mx-auto max-w-[60rem] px-5 py-8">
+    <div className="mx-auto max-w-[72rem] px-5 py-8">
       {!hasSupabase && (
         <p role="note" className="mb-5 rounded-xl border border-dashed border-brand bg-soft px-4 py-3 font-semibold">
           {t.browse.demo}
@@ -42,6 +42,11 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
 
       <InstallApp variant="banner" />
 
+      <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <aside className="slim-scroll hidden lg:sticky lg:top-4 lg:block lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
+        <FilterBar part="side" brands={brands} cities={cities} f={filters} />
+      </aside>
+      <div className="min-w-0">
       <FilterBar brands={brands} cities={cities} f={filters} />
 
       {failed ? (
@@ -73,6 +78,8 @@ export default async function PhonesPage({ searchParams }: { searchParams: Searc
           </div>
         </>
       )}
+      </div>
+      </div>
     </div>
   );
 }

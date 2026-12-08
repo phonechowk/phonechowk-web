@@ -43,7 +43,7 @@ export default async function ShopPage({ params }: { params: Params }) {
   const place = [shop.area, shop.city].filter(Boolean).join(", ");
 
   return (
-    <div className="mx-auto max-w-[60rem] px-5 py-8">
+    <div className="mx-auto max-w-[72rem] px-5 py-8">
       {!hasSupabase && (
         <p role="note" className="mb-5 rounded-xl border border-dashed border-brand bg-soft px-4 py-3 font-semibold">
           {t.browse.demo}

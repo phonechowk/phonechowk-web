@@ -28,14 +28,44 @@ function priceLabel(min?: number, max?: number): string {
   return fmt(t.filters.priceFrom, { n: formatPkr(min ?? 0) });
 }
 
+// Left-list helpers (desktop). Plain links, so they work without JavaScript.
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details open className="border-b border-line py-3">
+      <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">
+        {title}
+        <span aria-hidden="true" className="text-muted">&#9662;</span>
+      </summary>
+      <div className="mt-1 grid">{children}</div>
+    </details>
+  );
+}
+function Row({ href, selected, children }: { href: string; selected: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      prefetch={false}
+      scroll={false}
+      aria-current={selected ? "true" : undefined}
+      className={`flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm no-underline hover:bg-soft ${selected ? "bg-soft font-bold text-ink" : "text-ink"}`}
+    >
+      <span aria-hidden="true" className={`h-4 w-4 shrink-0 rounded-full border-2 ${selected ? "border-brand bg-brand" : "border-line"}`} />
+      <span>{children}</span>
+    </Link>
+  );
+}
+
 export default function FilterBar({
   brands,
   cities,
   f,
+  part = "top",
 }: {
   brands: Brand[];
   cities: City[];
   f: Filters;
+  // "top": search, near me, phone dropdowns, active pills. "side": the left filter list (desktop only).
+  part?: "top" | "side";
 }) {
   const pickedCities = cities.filter((c) => citySlugs(f.city).includes(c.slug));
   const city = pickedCities.length > 0 ? { name: pickedCities.map((c) => c.name).join(", ") } : undefined;
@@ -67,6 +97,81 @@ export default function FilterBar({
   // "Near me" needs a known location for each city (see lib/pk-cities.ts).
   const located = cities.flatMap((c) => (CITY_COORDS[c.slug] ? [{ slug: c.slug, name: c.name, lat: CITY_COORDS[c.slug][0], lng: CITY_COORDS[c.slug][1] }] : []));
 
+  if (part === "side") {
+    const hidden = (skip: string[]) => keep.filter(([k]) => !skip.includes(k)).map(([k, v]) => v !== undefined && <input key={k} type="hidden" name={k} value={String(v)} />);
+    return (
+      <nav aria-label={t.browse.filters} className="slim-scroll pr-1">
+        <div className="flex items-center justify-between">
+          <h2 className="m-0 text-lg font-extrabold">{t.browse.filters}</h2>
+          {active.length > 0 && (
+            <Link href={city ? "/phones?city=all" : "/phones"} className="text-sm font-semibold text-link underline">{t.filters.clearAll}</Link>
+          )}
+        </div>
+        {cities.length > 1 && (
+          <Section title={t.browse.city}>
+            <Row href={buildHref(f, { city: "all" })} selected={!city}>{t.filters.all}</Row>
+            {cities.map((c) => <Row key={c.slug} href={buildHref(f, { city: c.slug })} selected={f.city === c.slug}>{c.name}</Row>)}
+          </Section>
+        )}
+        <Section title={t.filters.brand}>
+          <div className="grid">
+            <Row href={buildHref(f, { brand: null })} selected={!brand}>{t.filters.anyBrand}</Row>
+            {brands.map((b) => <Row key={b.slug} href={buildHref(f, { brand: b.slug })} selected={f.brand === b.slug}>{b.name}</Row>)}
+          </div>
+        </Section>
+        <Section title={t.filters.price}>
+          <Row href={buildHref(f, { min: null, max: null })} selected={!hasPrice}>{t.filters.any}</Row>
+          {PRICE_PRESETS.map((p) => (
+            <Row key={`${p.min ?? 0}-${p.max ?? "up"}`} href={buildHref(f, { min: p.min ?? null, max: p.max ?? null })} selected={f.min === p.min && f.max === p.max}>
+              {priceLabel(p.min, p.max)}
+            </Row>
+          ))}
+          <form method="get" action="/phones" className="mt-2 grid gap-2 px-2">
+            {hidden(["min", "max"])}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="label" htmlFor="side-min">{t.filters.priceMin}</label>
+                <input id="side-min" name="min" type="number" inputMode="numeric" min={0} step={500} className="field" defaultValue={f.min ?? ""} />
+              </div>
+              <div>
+                <label className="label" htmlFor="side-max">{t.filters.priceMax}</label>
+                <input id="side-max" name="max" type="number" inputMode="numeric" min={0} step={500} className="field" defaultValue={f.max ?? ""} />
+              </div>
+            </div>
+            <button type="submit" className="btn-ghost">{t.filters.apply}</button>
+          </form>
+        </Section>
+        <Section title={t.filters.storage}>
+          <Row href={buildHref(f, { storage: null })} selected={!f.storage}>{t.filters.anyStorage}</Row>
+          {STORAGE_OPTIONS.map((x) => <Row key={x} href={buildHref(f, { storage: x })} selected={f.storage === x}>{fmt(t.filters.storageOption, { n: x })}</Row>)}
+        </Section>
+        <Section title={t.filters.ram}>
+          <Row href={buildHref(f, { ram: null })} selected={!f.ram}>{t.filters.any}</Row>
+          {RAM_OPTIONS.map((x) => <Row key={x} href={buildHref(f, { ram: x })} selected={f.ram === x}>{fmt(t.filters.ramOption, { n: x })}</Row>)}
+        </Section>
+        <Section title={t.filters.condition}>
+          <Row href={buildHref(f, { condition: null })} selected={!f.condition}>{t.filters.anyCondition}</Row>
+          {CONDITION_OPTIONS.map((x) => <Row key={x} href={buildHref(f, { condition: x })} selected={f.condition === x}>{fmt(t.filters.conditionMin, { n: x })}</Row>)}
+        </Section>
+        <Section title="PTA">
+          <Row href={buildHref(f, { pta: null })} selected={!f.pta}>{t.filters.anyPta}</Row>
+          {PTA_VALUES.map((x) => <Row key={x} href={buildHref(f, { pta: x })} selected={f.pta === x}>{t.pta[x]}</Row>)}
+        </Section>
+        <Section title={t.details.lock}>
+          <Row href={buildHref(f, { lock: null })} selected={!f.lock}>{t.details.anyLock}</Row>
+          {LOCKS.map((x) => <Row key={x} href={buildHref(f, { lock: x })} selected={f.lock === x}>{t.details.locks[x]}</Row>)}
+        </Section>
+        <Section title={t.details.origin}>
+          <Row href={buildHref(f, { origin: null })} selected={!f.origin}>{t.details.anyOrigin}</Row>
+          {ORIGINS.map((x) => <Row key={x} href={buildHref(f, { origin: x })} selected={f.origin === x}>{t.details.origins[x]}</Row>)}
+        </Section>
+        <Section title={t.filters.sort}>
+          {SORT_VALUES.map((x) => <Row key={x} href={buildHref(f, { sort: x })} selected={f.sort === x}>{t.sort[x]}</Row>)}
+        </Section>
+      </nav>
+    );
+  }
+
   return (
     <section aria-label={t.browse.filters} className="mb-6">
       {cities.length > 1 && (
@@ -84,7 +189,7 @@ export default function FilterBar({
         <SearchButton label={t.browse.searchButton} />
       </form>
       {/* Dropdown buttons: one scrolling line on phones, wrapping on bigger screens */}
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:hidden">
         {/* The city dropdown appears by itself once more than one city is switched on in admin */}
         {cities.length > 1 && (
           <Dropdown label={t.browse.city} shown={city?.name} active={Boolean(city)}>
