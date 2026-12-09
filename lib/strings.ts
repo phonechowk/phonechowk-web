@@ -377,6 +377,7 @@ export const en = {
       submitted: "Sent for approval. We will message you on WhatsApp.",
       published: "Your phone is live on PhoneChowk.",
       draft_saved: "Saved as a hidden draft.",
+      draft_no_photo: "Saved as a hidden draft. Add at least one photo, then tap Publish.",
       updated: "Updated.",
       deleted: "Deleted.",
       confirmed: "Done. Your phone stays visible for 30 more days.",

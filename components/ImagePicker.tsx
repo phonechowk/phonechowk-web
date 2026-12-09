@@ -53,6 +53,7 @@ export default function ImagePicker({
   required = false,
   errorText,
   square = false,
+  requiredOnIntent,
 }: {
   name: string; // the form field name for new photos
   max: number;
@@ -63,6 +64,7 @@ export default function ImagePicker({
   required?: boolean;
   errorText?: string; // shown under the picker if a photo is missing
   square?: boolean; // crop every photo to a centered square (for logos)
+  requiredOnIntent?: string; // a photo is only needed when this button is pressed (e.g. "publish"); a draft needs none
 }) {
   const fileRef = useRef<HTMLInputElement>(null); // the real field that posts with the form
   const rootRef = useRef<HTMLDivElement>(null);
@@ -91,18 +93,36 @@ export default function ImagePicker({
     return () => urls.forEach((u) => URL.revokeObjectURL(u));
   }, [files]);
 
-  // Do not let the form be sent while photos are still being prepared.
+  // Do not let the form be sent while photos are still being prepared,
+  // and (when asked) not without a photo, with a themed message instead of losing the form.
+  const countRef = useRef(0);
+  countRef.current = kept + files.length;
   useEffect(() => {
     const form = rootRef.current?.closest("form");
     if (!form) return;
     const block = (e: Event) => {
       if (busyRef.current) e.preventDefault();
+      const who = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+      if (requiredOnIntent && errorText && who?.value === requiredOnIntent && countRef.current === 0) {
+        e.preventDefault();
+        const root = rootRef.current;
+        if (root && !root.querySelector("[data-photo-error]")) {
+          const p = document.createElement("p");
+          p.setAttribute("data-photo-error", "");
+          p.setAttribute("role", "alert");
+          p.className = "m-0 mt-2 text-sm font-semibold text-red-700 dark:text-red-400";
+          p.textContent = errorText;
+          root.appendChild(p);
+        }
+        rootRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
     };
     form.addEventListener("submit", block);
     return () => form.removeEventListener("submit", block);
-  }, []);
+  }, [requiredOnIntent, errorText]);
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    rootRef.current?.querySelectorAll("[data-photo-error]").forEach((n) => n.remove());
     const picked = Array.from(e.target.files ?? []).slice(0, Math.max(0, room));
     e.target.value = ""; // allow picking the same photo again
     if (picked.length === 0) return;

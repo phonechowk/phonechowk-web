@@ -159,7 +159,7 @@ export default function ListingForm({
       <fieldset className="m-0 border-0 p-0">
         <legend className="label">{s.photos}</legend>
         <p className="m-0 mb-2 text-sm text-muted">{s.photosHint}</p>
-        <ImagePicker name="photos" max={5} existing={images} />
+        <ImagePicker name="photos" max={5} existing={images} requiredOnIntent="publish" errorText={s.needPhoto} />
       </fieldset>
 
       <div className="flex flex-wrap gap-3">

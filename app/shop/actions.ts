@@ -223,8 +223,9 @@ export async function createListing(formData: FormData) {
   const images = await readImages(formData, "photos", MAX_LISTING_PHOTO_BYTES);
   if (!images) done("/shop/phones/new", "err", "bad_image");
   if (images.length > MAX_PHOTOS) done("/shop/phones/new", "err", "too_many");
-  const publish = formData.get("intent") === "publish";
-  if (publish && images.length === 0) done("/shop/phones/new", "err", "no_photo");
+  // No photo? Never throw the typed details away: save everything as a hidden draft instead.
+  const wantPublish = formData.get("intent") === "publish";
+  const publish = wantPublish && images.length > 0;
 
   // Save as a hidden draft first. It goes live only after the photos are safely uploaded.
   const { data, error } = await supabase
@@ -271,6 +272,7 @@ export async function createListing(formData: FormData) {
   if (uploaded < images.length) done(`/shop/phones/${id}`, "err", "upload_failed", upErr);
 
   if (publish) await supabase.from("listings").update({ status: "active", last_confirmed_at: new Date().toISOString() }).eq("id", id);
+  if (wantPublish && !publish) done(`/shop/phones/${id}`, "ok", "draft_no_photo");
   done("/shop", "ok", publish ? "published" : "draft_saved");
 }
 
@@ -295,8 +297,8 @@ export async function updateListing(formData: FormData) {
   const toRemove = existing.filter((e) => removeIds.has(e.id));
   const keep = existing.filter((e) => !removeIds.has(e.id));
   if (keep.length + fresh.length > MAX_PHOTOS) done(here, "err", "too_many");
-  const publish = formData.get("intent") === "publish";
-  if (publish && keep.length + fresh.length === 0) done(here, "err", "no_photo");
+  const wantPublish = formData.get("intent") === "publish";
+  const publish = wantPublish && keep.length + fresh.length > 0;
 
   if (toRemove.length) {
     await supabase.storage.from("listing-images").remove(toRemove.map((r) => r.path));
@@ -337,6 +339,7 @@ export async function updateListing(formData: FormData) {
   if (error) done(here, "err", "save_phone", error.message);
   await saveImei(supabase, id, input.imei);
   revalidatePath(`/phones/${id}`);
+  if (wantPublish && !publish) done(here, "ok", "draft_no_photo");
   done("/shop", "ok", "saved");
 }
 
