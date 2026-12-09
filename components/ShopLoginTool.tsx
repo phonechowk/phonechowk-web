@@ -97,7 +97,7 @@ export default function ShopLoginTool({ origin }: { origin: string }) {
           <p className="m-0 text-sm">Password: <strong className="font-mono text-base">{state.password}</strong></p>
           <p className="m-0 mt-2 text-xs text-muted">Shown only now. We do not save it. Send it before you leave this page.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <a className="btn" href={waHref} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
+            <a className="btn-wa" href={waHref} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
             <button
               type="button"
               className="btn-ghost"

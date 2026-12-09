@@ -133,7 +133,7 @@ export default async function AdminRequests({ searchParams }: { searchParams: Se
               </p>
               <p className="m-0 text-sm text-muted">{l.shopName}, {l.shopArea}</p>
               <div className="mt-3 grid gap-2 sm:flex">
-                <a className="btn" href={waLink(r.whatsapp, text)} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>
+                <a className="btn-wa" href={waLink(r.whatsapp, text)} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>
                 <form action={markSent}>
                   <input type="hidden" name="request" value={r.id} />
                   <input type="hidden" name="listing" value={l.id} />

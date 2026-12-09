@@ -69,6 +69,7 @@ summary:active {
 .btn:active,
 .btn-wa:active,
 .btn-ghost:active,
+.btn-wa:active,
 .btn-danger:active {
   transform: scale(0.98);
 }
