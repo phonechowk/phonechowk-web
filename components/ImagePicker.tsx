@@ -102,8 +102,11 @@ export default function ImagePicker({
     if (!form) return;
     const block = (e: Event) => {
       if (busyRef.current) e.preventDefault();
+      // Which button was tapped? Our shared SubmitButton records it in a hidden field just before sending.
       const who = (e as SubmitEvent).submitter as HTMLButtonElement | null;
-      if (requiredOnIntent && errorText && who?.value === requiredOnIntent && countRef.current === 0) {
+      const hidden = form.querySelector<HTMLInputElement>('input[data-submit-field="intent"]');
+      const intent = hidden?.value || who?.value;
+      if (requiredOnIntent && errorText && intent === requiredOnIntent && countRef.current === 0) {
         e.preventDefault();
         const root = rootRef.current;
         if (root && !root.querySelector("[data-photo-error]")) {
