@@ -23,6 +23,21 @@ type ListRow = {
 
 const DAY = 86400000;
 
+function Actions({ id, closeLabel }: { id: string; closeLabel: string }) {
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      <form action={closeRequest}>
+        <input type="hidden" name="id" value={id} />
+        <SubmitButton className="btn-ghost" pendingText="Closing..." confirm="Close this request? It will leave the open list.">{closeLabel}</SubmitButton>
+      </form>
+      <form action={deleteRequest}>
+        <input type="hidden" name="id" value={id} />
+        <SubmitButton className="btn-danger" pendingText="Deleting..." confirm="Delete this request for good?">Delete</SubmitButton>
+      </form>
+    </div>
+  );
+}
+
 export default async function AdminRequests({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const supabase = await createSessionClient();
@@ -42,7 +57,7 @@ export default async function AdminRequests({ searchParams }: { searchParams: Se
       .eq("status", "active")
       .or(freshRule())
       .limit(1000),
-    supabase.from("request_notified").select("request_id,listing_id").limit(5000),
+    supabase.from("request_notified").select("request_id,listing_id,notified_at").order("notified_at", { ascending: false }).limit(5000),
     supabase.from("phone_requests").select("id", { count: "exact", head: true }).lt("created_at", cutoff),
   ]);
 
@@ -59,7 +74,25 @@ export default async function AdminRequests({ searchParams }: { searchParams: Se
       shopName: shop?.name ?? "", shopArea: shop?.area ?? "", citySlug: one(shop?.cities ?? null)?.slug ?? null,
     };
   });
-  const sent = new Set((sentRes.data ?? []).map((r: { request_id: string; listing_id: string }) => `${r.request_id}:${r.listing_id}`));
+  type SentRow = { request_id: string; listing_id: string; notified_at: string };
+  const sentRows = (sentRes.data ?? []) as SentRow[];
+  const sent = new Set(sentRows.map((r) => `${r.request_id}:${r.listing_id}`));
+
+  // Which phones were already messaged about (the phone may be sold or hidden by now, so look each one up).
+  const openIds = new Set(requests.map((r) => r.id));
+  const sentFor = new Map<string, SentRow[]>();
+  for (const row of sentRows) if (openIds.has(row.request_id)) sentFor.set(row.request_id, [...(sentFor.get(row.request_id) ?? []), row]);
+  const sentListingIds = Array.from(new Set(Array.from(sentFor.values()).flat().map((r) => r.listing_id)));
+  const sentInfo = new Map<string, { title: string; price: number; shop: string }>();
+  if (sentListingIds.length > 0) {
+    const { data } = await supabase.from("listings").select("id,model,price_pkr,brands(name),shops(name)").in("id", sentListingIds);
+    for (const l of (data ?? []) as unknown as { id: string; model: string; price_pkr: number; brands: One<{ name: string }>; shops: One<{ name: string }> }[]) {
+      sentInfo.set(l.id, { title: `${one(l.brands)?.name ?? ""} ${l.model}`.trim(), price: l.price_pkr, shop: one(l.shops)?.name ?? "" });
+    }
+  }
+  const waiting = requests.filter((r) => !sentFor.has(r.id));
+  const messaged = requests.filter((r) => sentFor.has(r.id));
+  const when = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { timeZone: "Asia/Karachi", day: "numeric", month: "short" });
 
   const pairs = requests.flatMap((r) => listings.filter((l) => fits(r, l)).map((l) => ({ r, l })));
   const toSend = pairs.filter(({ r, l }) => !sent.has(`${r.id}:${l.id}`));
@@ -75,7 +108,7 @@ export default async function AdminRequests({ searchParams }: { searchParams: Se
     <div>
       <h1 className="m-0 text-3xl font-extrabold tracking-tight">Phone requests</h1>
       <p className="mb-4 mt-2 max-w-xl text-muted">
-        Customers who could not find a phone. When a live phone fits (brand, model, price and an area within 40 km), it shows under &ldquo;To message&rdquo;. Tap the WhatsApp button, send the message, then tap &ldquo;Mark as messaged&rdquo;. Requests stay for {REQUEST_DAYS} days.
+        Customers who could not find a phone. When a live phone fits (brand, model, price and an area within 40 km), it shows under &ldquo;To message&rdquo;. Tap the WhatsApp button, send the message, then tap &ldquo;Mark as messaged&rdquo; and the request moves to &ldquo;Messaged&rdquo;. Requests stay for {REQUEST_DAYS} days.
       </p>
       {msg && <p role="status" className="mb-4 rounded-xl border border-line bg-surface p-4 font-semibold">{msg}</p>}
       {(failed || sp.err) && <p role="alert" className="mb-4 rounded-xl border border-line bg-surface p-4">Something went wrong. Did you run sql/015_phone_requests.sql in Supabase?</p>}
@@ -112,10 +145,10 @@ export default async function AdminRequests({ searchParams }: { searchParams: Se
         })}
       </ul>
 
-      <h2 className="mb-2 mt-8 text-xl font-bold">Open requests ({requests.length})</h2>
-      {requests.length === 0 && !failed && <p className="m-0 text-muted">No open requests yet.</p>}
+      <h2 className="mb-2 mt-8 text-xl font-bold">Waiting for a match ({waiting.length})</h2>
+      {waiting.length === 0 && !failed && <p className="m-0 text-muted">Nothing waiting. Every open request has been messaged.</p>}
       <ul className="m-0 grid list-none gap-3 p-0">
-        {requests.map((r) => (
+        {waiting.map((r) => (
           <li key={r.id} className="rounded-2xl border border-line bg-surface p-4">
             <p className="m-0 font-bold">{wantText(r)}</p>
             <p className="m-0 text-sm text-muted">
@@ -124,16 +157,36 @@ export default async function AdminRequests({ searchParams }: { searchParams: Se
             <p className="m-0 text-sm text-muted">
               {age(r.createdAt)} days ago &middot; {Math.max(0, REQUEST_DAYS - age(r.createdAt))} days left &middot; {matchCount.get(r.id) ?? 0} matching phone(s)
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <form action={closeRequest}>
-                <input type="hidden" name="id" value={r.id} />
-                <SubmitButton className="btn-ghost" pendingText="Closing..." confirm="Close this request? It will leave the open list.">Close</SubmitButton>
-              </form>
-              <form action={deleteRequest}>
-                <input type="hidden" name="id" value={r.id} />
-                <SubmitButton className="btn-danger" pendingText="Deleting..." confirm="Delete this request for good?">Delete</SubmitButton>
-              </form>
-            </div>
+            <Actions id={r.id} closeLabel="Close" />
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="mb-2 mt-8 text-xl font-bold">Messaged ({messaged.length})</h2>
+      <p className="mb-3 mt-0 text-sm text-muted">You already sent these customers a phone. Close a request once the customer has bought, or no longer needs one.</p>
+      {messaged.length === 0 && !failed && <p className="m-0 text-muted">Nobody messaged yet.</p>}
+      <ul className="m-0 grid list-none gap-3 p-0">
+        {messaged.map((r) => (
+          <li key={r.id} className="rounded-2xl border border-line bg-surface p-4">
+            <p className="m-0 font-bold">{wantText(r)}</p>
+            <p className="m-0 text-sm text-muted">
+              {formatPkr(r.budgetMin)} to {formatPkr(r.budgetMax)} &middot; {r.cityName ?? "any area"} &middot; {prettyMobile(r.whatsapp)}
+            </p>
+            <p className="m-0 text-sm text-muted">{age(r.createdAt)} days ago &middot; {Math.max(0, REQUEST_DAYS - age(r.createdAt))} days left</p>
+            <p className="mb-0 mt-3 text-sm text-muted">Messaged about</p>
+            <ul className="m-0 grid list-none gap-1 p-0">
+              {(sentFor.get(r.id) ?? []).map((n) => {
+                const info = sentInfo.get(n.listing_id);
+                return (
+                  <li key={n.listing_id} className="text-sm">
+                    <span className="font-semibold">{info ? `${info.title}, ${formatPkr(info.price)}` : "A phone that is no longer listed"}</span>
+                    {info?.shop ? <span className="text-muted"> &middot; {info.shop}</span> : null}
+                    <span className="text-muted"> &middot; {when(n.notified_at)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <Actions id={r.id} closeLabel="Done, close" />
           </li>
         ))}
       </ul>
