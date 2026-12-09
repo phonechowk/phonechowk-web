@@ -39,7 +39,7 @@ export default function ContactButtons({
   return (
     <div className="grid grid-cols-3 gap-3">
       <a
-        className="btn col-span-2 gap-2"
+        className="btn-wa col-span-2 gap-2"
         href={waHref}
         target="_blank"
         rel="noopener noreferrer"

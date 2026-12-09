@@ -67,6 +67,7 @@ summary:active {
   opacity: 0.7;
 }
 .btn:active,
+.btn-wa:active,
 .btn-ghost:active,
 .btn-danger:active {
   transform: scale(0.98);
@@ -126,6 +127,9 @@ dialog:hover::-webkit-scrollbar-thumb,
   }
   .btn-ghost {
     @apply inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-line bg-transparent px-5 py-3 text-base font-bold text-ink no-underline hover:bg-surface;
+  }
+  .btn-wa {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-[#25d366] px-5 py-3 text-base font-bold text-[#14181f] no-underline hover:brightness-95;
   }
   .btn-danger {
     @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-base font-bold text-white no-underline hover:bg-red-700;

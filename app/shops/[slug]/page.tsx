@@ -81,7 +81,7 @@ export default async function ShopPage({ params }: { params: Params }) {
         )}
         <p className="mb-4 mt-3 text-sm text-muted">{t.shopPage.verifiedNote}</p>
         <div className="grid gap-2 sm:flex sm:flex-wrap">
-          <a className="btn" href={waLink(contact, fmt(t.shopPage.waMessage, { link: shopUrl }))} target="_blank" rel="noopener noreferrer">
+          <a className="btn-wa" href={waLink(contact, fmt(t.shopPage.waMessage, { link: shopUrl }))} target="_blank" rel="noopener noreferrer">
             {t.shopPage.contactWhatsapp}
           </a>
           <a className="btn-ghost" href={telLink(shop.phone)}>{t.shopPage.call}</a>
