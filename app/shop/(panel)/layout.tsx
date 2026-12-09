@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ClearNotice from "@/components/ClearNotice";
 import { redirect } from "next/navigation";
 import { createSessionClient } from "@/lib/session";
 import { hasSupabase } from "@/lib/supabase";
@@ -21,6 +22,7 @@ export default async function ShopPanelLayout({ children }: { children: React.Re
 
   return (
     <div className="mx-auto max-w-[60rem] px-5 py-6">
+      <ClearNotice />
       <nav aria-label="Shop" className="no-scrollbar -mx-5 mb-6 flex items-center gap-2 overflow-x-auto border-b border-line px-5 pb-4 sm:mx-0 sm:px-0">
         <Link href="/shop" className="btn-ghost shrink-0">{t.shop.navDashboard}</Link>
         <Link href="/shop/phones/new" className="btn-ghost shrink-0">{t.shop.navAdd}</Link>
